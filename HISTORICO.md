@@ -110,3 +110,7 @@
 ## 09/12/2026 — v2.0
 - Pedido: um botão para ligar/desligar o microfone que fica sempre no estado escolhido.
 - Botão 'Microfone: LIGADO/DESLIGADO' no topo (S.micOn, gravado para sempre em localStorage strobo-str04-v2-mic). DESLIGADO: byte 2 de todos os quadros = 0 (microfone da central parado), microfone do celular desligado, modo volta para Auto. LIGADO: byte 2 = 'Sensibilidade do microfone da central' (padrão 25) e microfone do celular ligado (no 1º toque na página, se o navegador permitir). Slider 'Microfone da central' antigo removido. Sequência usa byte 2 = 25.
+
+## 09/12/2026 — v2.1
+- Pedido: um botão para ativar o modo sequencial (LEDs apagando e acendendo em sequência).
+- Botão 'Modo sequencial' no topo. Sem código confirmado: abre a busca (códigos 00–3F, 4 s cada, vermelho, byte 2 = 25, número grande) com 'É esse!', 'Voltar 1' e 'Parar'; o escolhido vira S.mseq (gravado para sempre em strobo-str04-v2-seq) e ativa 'Sequência arco-íris'. Depois, um toque ativa direto. 'Procurar de novo' no grupo Sequência.

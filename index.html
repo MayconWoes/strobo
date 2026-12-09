@@ -71,12 +71,14 @@ details summary{cursor:pointer;min-height:28px}
     <button class="btn big" id="bcon">Conectar strobo</button>
     <span><span class="dot" id="dot"></span><span id="st">Desconectado — mostrando só na tela</span></span>
     <button class="btn" id="bmictop" style="font-size:17px"></button>
+    <button class="btn" id="bseqtop" style="font-size:17px">Modo sequencial</button>
     <button class="lnk" id="btodos" hidden>Não apareceu? Buscar todos</button>
   </div>
 </header>
 
 <section class="stage" aria-label="Faróis">
   <div class="row" id="row"></div>
+  <div id="finder" hidden style="max-width:1140px;margin:0 auto;padding:0 max(5vw,16px) 16px;text-align:center"><p style="margin:0;color:var(--mu)">Olhe o strobo. Quando os LEDs acenderem e apagarem em sequência, toque em É esse!</p><p id="fnum" style="font:800 72px/1.1 'Saira Condensed',sans-serif;margin:6px 0"></p><div class="seg" style="justify-content:center"><button class="btn big" id="fok">É esse!</button><button class="btn" id="fvolta">◀ Voltar 1</button><button class="btn" id="fpara">Parar</button></div></div>
   <div class="stat"><span><span class="beat" id="beat"></span>Batida</span><span id="now">—</span><span id="cmd"></span></div>
 </section>
 
@@ -86,7 +88,7 @@ details summary{cursor:pointer;min-height:28px}
   <div id="t_site" class="grid">
     <section class="card" style="grid-column:1/-1"><h2>Efeito</h2>
       <p class="grp">Sequência (usa um efeito da própria central)</p><div class="fx" id="fxS"></div>
-      <p class="note" id="seqTxt" style="margin:-6px 0 14px"></p>
+      <p class="note" id="seqTxt" style="margin:-6px 0 6px"></p><div class="seg" style="margin-bottom:14px"><button class="btn" id="bseqbusca">Procurar de novo</button></div>
       <p class="grp">Na batida (pisca só quando tem som, cor do degradê mudando)</p><div class="fx" id="fxB"></div>
       <p class="grp">Pisca com transição (a cor muda aos poucos)</p><div class="fx" id="fxT"></div>
       <p class="grp">Estilo AJK (tabela do Rítmico 3.0)</p><div class="fx" id="fxA"></div>
@@ -150,6 +152,7 @@ details summary{cursor:pointer;min-height:28px}
   <details class="card" style="margin-top:16px"><summary><b>Registro Bluetooth</b> (para mandar ao Claude se algo der errado)</summary>
     <div class="seg" style="margin:10px 0"><button class="btn" id="cplog">Copiar registro</button></div><pre id="log"></pre></details>
   <details class="card" style="margin-top:12px"><summary><b>Histórico</b></summary><ul>
+    <li><b>09/12/2026 · v2.1</b> — Botão Modo sequencial no topo: na 1ª vez passa pelos efeitos da central e você toca em "É esse!" no que faz a sequência; depois liga direto.</li>
     <li><b>09/12/2026 · v2.0</b> — Botão Microfone LIGADO/DESLIGADO no topo: liga e desliga o do celular e o da central juntos e fica gravado.</li>
     <li><b>09/12/2026 · v1.9</b> — Efeitos de Sequência usando um efeito da própria central (padrão 0F) com a cor girando no arco-íris; botão "Usar na Sequência" no explorador.</li>
     <li><b>09/12/2026 · v1.8</b> — Microfone do celular só com o grave (40–110 Hz) e ignorando a voz.</li>
@@ -168,7 +171,7 @@ details summary{cursor:pointer;min-height:28px}
 
 <script>
 {
-const VERSAO='v2.0';
+const VERSAO='v2.1';
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSAO;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -182,11 +185,11 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const S={aba:'site',fx:'degrade',mseq:15,tr:14,m13:1,m14:1,m17:1,mc:12,senc:25,modo:'auto',cores:[1,1,1,1,1,1,1,1],vel:3,dur:120,bri:100,bpm:128,sens:2,mus:false,rnd:false,rint:8,fixa:'#ff0000',cod:0,p1:0,p2:1};
 const KEY='strobo-str04-v2';
 let mem=Array(7).fill(null),nomes={},rec=false;
-try{S.micOn=localStorage.getItem(KEY+'-mic')==='1'}catch(e){S.micOn=false}
+try{S.micOn=localStorage.getItem(KEY+'-mic')==='1';const q=JSON.parse(localStorage.getItem(KEY+'-seq')||'null');if(q){S.mseq=q.c;S.seqOk=1}}catch(e){S.micOn=false}
 try{const m=JSON.parse(localStorage.getItem(KEY+'-mem')||'null');if(Array.isArray(m)&&m.length===7)mem=m}catch(e){}
 try{nomes=JSON.parse(localStorage.getItem(KEY+'-nomes')||'{}')||{}}catch(e){}
 try{const s=JSON.parse(localStorage.getItem(KEY+'-st')||'null');if(s&&Date.now()-s.t<3*3600e3){delete s.S.micOn;Object.assign(S,s.S)}}catch(e){}
-function save(){try{localStorage.setItem(KEY+'-mic',S.micOn?'1':'0');localStorage.setItem(KEY+'-st',JSON.stringify({t:Date.now(),S}));localStorage.setItem(KEY+'-mem',JSON.stringify(mem));localStorage.setItem(KEY+'-nomes',JSON.stringify(nomes))}catch(e){}}
+function save(){try{localStorage.setItem(KEY+'-mic',S.micOn?'1':'0');if(S.seqOk)localStorage.setItem(KEY+'-seq',JSON.stringify({c:S.mseq}));localStorage.setItem(KEY+'-st',JSON.stringify({t:Date.now(),S}));localStorage.setItem(KEY+'-mem',JSON.stringify(mem));localStorage.setItem(KEY+'-nomes',JSON.stringify(nomes))}catch(e){}}
 
 /* ---------- efeitos: cada passo = [cor ou null, tempo em ms] ---------- */
 const cs=()=>{const a=CORES.filter((c,i)=>S.cores[i]).map(c=>hex2(c[1]));return a.length?a:[[255,255,255]]};
@@ -362,6 +365,12 @@ async function testeFarol(){if(!B.ok){status('Conecte o strobo antes do teste','
   try{for(let i=0;i<TFAROL.length;i++){const [pos,v]=TFAROL[i];const f=frame1(S.mc,[255,0,0]);f[pos]=v;n.textContent='Teste '+(i+1);log('=== FAROL '+(i+1)+': byte '+pos+' = '+h2x(v));
       await wr(B.c1,f,'FFF1');await sleep(2600);await wr(B.c1,frame1(S.mc,[0,0,0]),'');await sleep(500)}}
   finally{testando=false;B.last='';n.textContent='Fim. Em qual número acendeu só 1 ou 2 faróis?'}}
+let busca=null;
+async function procurarSeq(){if(!B.ok){status('Conecte o strobo primeiro','wait');return}if(testando)return;testando=true;busca={cod:0,parar:false};$('finder').hidden=false;
+  try{while(!busca.parar&&busca.cod<64){const c=busca.cod;$('fnum').textContent='Código '+h2x(c)+'  ('+(c+1)+' de 64)';await wr(B.c1,frame1(c,[255,0,0],25),'FFF1');
+      for(let t=0;t<40&&!busca.parar&&busca.cod===c;t++)await sleep(100);if(busca.cod===c)busca.cod++}}
+  finally{const ok=busca.ok;testando=false;$('finder').hidden=true;B.last='';
+    if(ok!=null){S.mseq=ok;S.seqOk=1;nomes[ok]=nomes[ok]||'sequência';S.aba='site';S.fx='seqArco';it=null;log('código da sequência: '+h2x(ok))}busca=null;render();save()}}
 async function teste(){if(!B.ok){status('Conecte o strobo antes do teste','wait');return}if(testando)return;testando=true;const n=$('tnum');n.hidden=false;
   try{for(let i=0;i<TESTES.length;i++){n.textContent='Teste '+(i+1);log('=== TESTE '+(i+1)+': '+TESTES[i][0]);await TESTES[i][1]();await sleep(300);await q3([7,9]);await wr(B.c1,RED(),'FFF1');await sleep(3400)}}
   finally{testando=false;B.last='';n.textContent='Fim. Qual número acendeu?'}}
@@ -373,7 +382,7 @@ const fxBtn=f=>`<button class="btn" data-fx="${f[1]}" aria-pressed="${S.fx===f[1
 function render(){
   $('tabs').innerHTML=[['site','Efeitos'],['fixa','Cor fixa'],['fab','Efeitos de fábrica']].map(([k,t])=>`<button class="btn" data-aba="${k}" aria-pressed="${S.aba===k}">${t}</button>`).join('');
   $('t_site').hidden=S.aba!=='site';$('t_fixa').hidden=S.aba!=='fixa';$('t_fab').hidden=S.aba!=='fab';
-  $('fxS').innerHTML=FX.filter(f=>f[0]==='S').map(fxBtn).join('');$('seqTxt').textContent='Código da central usado: '+h2x(S.mseq)+(nomes[S.mseq]?' — '+nomes[S.mseq]:'')+'. Troque em Efeitos de fábrica → "Usar na Sequência".';$('fxB').innerHTML=FX.filter(f=>f[0]==='B').map(fxBtn).join('');$('fxT').innerHTML=FX.filter(f=>f[0]==='T').map(fxBtn).join('');$('fxX').innerHTML=FX.filter(f=>f[0]==='X').map(fxBtn).join('');$('fxA').innerHTML=FX.filter(f=>f[0]==='A').map(fxBtn).join('');$('fxN').innerHTML=FX.filter(f=>f[0]==='N').map(fxBtn).join('');
+  $('bseqtop').setAttribute('aria-pressed',S.aba==='site'&&FXK[S.fx][0]==='S');$('bseqtop').textContent=S.seqOk?'Modo sequencial':'Modo sequencial (achar)';$('fxS').innerHTML=FX.filter(f=>f[0]==='S').map(fxBtn).join('');$('seqTxt').textContent='Código da central usado: '+h2x(S.mseq)+(S.seqOk?' (escolhido por você)':' (ainda não confirmado)')+'. Para trocar, toque em Procurar de novo.';$('fxB').innerHTML=FX.filter(f=>f[0]==='B').map(fxBtn).join('');$('fxT').innerHTML=FX.filter(f=>f[0]==='T').map(fxBtn).join('');$('fxX').innerHTML=FX.filter(f=>f[0]==='X').map(fxBtn).join('');$('fxA').innerHTML=FX.filter(f=>f[0]==='A').map(fxBtn).join('');$('fxN').innerHTML=FX.filter(f=>f[0]==='N').map(fxBtn).join('');
   $('modo').innerHTML=[['auto','Auto'],['audio','Áudio (na batida)']].map(([k,t])=>`<button class="btn" data-m="${k}" aria-pressed="${S.modo===k}">${t}</button>`).join('');
   $('modoTxt').textContent=S.modo==='auto'?'O efeito roda sozinho na velocidade escolhida.':'Cada batida = uma piscada de cor nova, no estilo do efeito escolhido. A batida vem do microfone, da música simulada ou do botão Bater.';
   const mt=$('bmictop');mt.setAttribute('aria-pressed',!!S.micOn);mt.textContent=S.micOn?'Microfone: LIGADO':'Microfone: DESLIGADO';
@@ -391,6 +400,11 @@ async function copiar(t,b){try{await navigator.clipboard.writeText(t);b.textCont
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(b.id==='bcon'){B.dev&&B.dev.gatt&&B.dev.gatt.connected?B.dev.gatt.disconnect():conectar(false);return}
   if(b.id==='btodos'){conectar(true);return}
+  if(b.id==='bseqbusca'){procurarSeq();return}
+  if(b.id==='bseqtop'){if(S.seqOk){S.aba='site';S.fx='seqArco';S.rnd=false;it=null;B.last='';render();save()}else procurarSeq();return}
+  if(b.id==='fok'&&busca){busca.ok=busca.cod;busca.parar=true;return}
+  if(b.id==='fpara'&&busca){busca.parar=true;return}
+  if(b.id==='fvolta'&&busca){busca.cod=Math.max(0,busca.cod-1);return}
   if(b.id==='bmictop'){S.micOn=!S.micOn;B.last='';if(S.micOn){if(!mic)ligarMic()}else{if(mic){mic.st.getTracks().forEach(t=>t.stop());mic.ac.close();mic=null}if(S.modo==='audio')S.modo='auto';$('micTxt').textContent='Microfones desligados: só os efeitos automáticos.'}log('microfone '+(S.micOn?'LIGADO':'DESLIGADO'));render();save();return}
   if(d.aba){S.aba=d.aba;varT=0;B.last='';if(S.aba==='fixa')enviaFixa();if(S.aba==='fab')enviaCod()}
   else if(d.fx){S.fx=d.fx;S.rnd=false;it=null;if(d.fx==='batCel'){S.modo='audio';if(!S.micOn){S.micOn=true}if(!mic)ligarMic()}if(d.fx==='batCentral'&&!S.micOn){S.micOn=true}if(d.fx==='batCentral'){S.modo='auto';B.last=''}dbg=12;log('efeito: '+FXK[d.fx][2]+' | cores ligadas: '+CORES.filter((c,i)=>S.cores[i]).map(c=>c[0]).join(', '))}
