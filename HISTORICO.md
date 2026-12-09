@@ -43,3 +43,7 @@
 ## 09/12/2026 — v0.5
 - 1º teste real no Bluefy (v0.4): conectou, login OK (0C 01), 07 09 → `09 20 10 08 00 00 08 10`, 07 07 → `07 0C 32 00 00 00 00 FF ...` (azul), todos os quadros FFF1 aceitos sem erro, mas os faróis NÃO acenderam (nem cor fixa).
 - Diferença achada: o app original manda sempre `19 01` nos bytes 2–3; o site copiava `32 00` da central. v0.5 usa 19 01 (ou o Ajuste 1/2 do explorador), manda a cor fixa logo após o login e tem botões Ligar (07 0C) / Desligar (07 00).
+
+## 09/12/2026 — v0.6
+- v0.5 ainda não acendeu. Pelo app oficial (iPhone) os faróis acendem; antes de conectar o site já estavam apagados; carro desligado.
+- Log do Android conferido de novo: nenhum pacote perdido. Diferenças restantes copiadas do app: espera 1 s entre notificação e senha; após login 07 0D, 07 09 ×4, 07 07, 07 09; consulta 07 09 a cada 2 s (sinal de vida); NÃO manda 02 (brilho) sozinho ao conectar; liga com 07 00 → 07 0C. Status 07 09 agora aparece no registro quando muda (comparar byte 8: Android 02, site 00).

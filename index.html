@@ -136,6 +136,7 @@ details summary{cursor:pointer;min-height:28px}
   <details class="card" style="margin-top:16px"><summary><b>Registro Bluetooth</b> (para mandar ao Claude se algo der errado)</summary>
     <div class="seg" style="margin:10px 0"><button class="btn" id="cplog">Copiar registro</button></div><pre id="log"></pre></details>
   <details class="card" style="margin-top:12px"><summary><b>Histórico</b></summary><ul>
+    <li><b>09/12/2026 · v0.6</b> — Conexão copiando o app oficial passo a passo (espera 1 s, consultas de status, sinal de vida a cada 2 s, sem mandar brilho sozinho).</li>
     <li><b>09/12/2026 · v0.5</b> — Comando de cor igual ao do app original (bytes 19 01), liga o strobo ao conectar, botões Ligar/Desligar.</li>
     <li><b>09/12/2026 · v0.4</b> — Conexão compatível com o Bluefy (códigos Bluetooth no formato completo) e erro explicado na tela.</li>
     <li><b>09/12/2026 · v0.3</b> — Site próprio: mayconwoes.github.io/strobo (sem login), fora do site da Woestehoff.</li>
@@ -145,7 +146,7 @@ details summary{cursor:pointer;min-height:28px}
 
 <script>
 {
-const VERSAO='v0.5';
+const VERSAO='v0.6';
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSAO;
 const CORES=[['Vermelho','#ff0000'],['Verde','#00ff00'],['Azul','#0000ff'],['Branco','#ffffff'],['Ciano','#00ffff'],['Rosa','#ff00ff'],['Amarelo','#ffff00'],['Laranja','#ff6200']];
@@ -172,17 +173,17 @@ function frame1(mode,rgb,p1,p2){const t=(B.cfg?[...B.cfg]:[7,0x0c,0x19,0x01,0,0,
 function send1(u8){if(!B.ok)return;B.pend1=u8;pump()}
 async function pump(){if(B.busy||!B.dev)return;B.busy=true;
   try{while(B.q3.length||B.pend1){let ch,d,n;if(B.q3.length){ch=B.c3;d=B.q3.shift();n='FFF3'}else{ch=B.c1;d=B.pend1;B.pend1=null;n='FFF1'}
-    if(!ch)break;await (ch.writeValueWithResponse?ch.writeValueWithResponse(d):ch.writeValue(d));if(n==='FFF3'||$('log').offsetParent)log('→ '+n+' '+hx(d))}}
+    if(!ch)break;await (ch.writeValueWithResponse?ch.writeValueWithResponse(d):ch.writeValue(d));if(!(n==='FFF3'&&d[0]===7&&d[1]===9&&B.ok&&B.st9))log('→ '+n+' '+hx(d))}}
   catch(e){log('ERRO ao enviar: '+e.message)}finally{B.busy=false;if(B.q3.length||B.pend1)setTimeout(pump,30)}}
 function onNotify(ev){const v=ev.target.value,b=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);log('← '+hx(b));
-  if(b[0]===0x0c){if(b[1]===1){B.ok=true;status('Conectado: '+(B.dev.name||'strobo'),'on');q3([7,0x0d]);q3([7,0x09]);q3([7,0x07]);applyBri();setTimeout(()=>{B.last='';send1(frame1(0x0c,hex2(S.fixa)))},600)}else{B.recusou=true;status('A central recusou a senha 1234','wait')}}
+  if(b[0]===0x0c){if(b[1]===1){B.ok=true;status('Conectado: '+(B.dev.name||'strobo'),'on');q3([7,0x0d]);for(let i=0;i<4;i++)q3([7,0x09]);q3([7,0x07]);q3([7,0x09]);B.vivo=setInterval(()=>{if(B.ok&&!B.q3.length)q3([7,0x09])},2000);setTimeout(()=>{B.last='';send1(frame1(0x00,hex2(S.fixa)));setTimeout(()=>{B.last='';send1(frame1(0x0c,hex2(S.fixa)))},400)},800)}else{B.recusou=true;status('A central recusou a senha 1234','wait')}}
   else if(b[0]===0x07&&b.length>=15)B.cfg=[...b.slice(0,15)];
-  else if(b[0]===0x09&&b[1]<=100){}}
+  else if(b[0]===0x09){const t='Status: '+hx(b.slice(1,9));if(t!==B.st9){B.st9=t;log(t)}}}
 async function conectar(todos){
   if(!navigator.bluetooth){status('Este navegador não tem Bluetooth. No iPhone, abra este site no app Bluefy.','wait');return}
   try{status('Procurando o strobo…','wait');
     const dev=await navigator.bluetooth.requestDevice(todos?{acceptAllDevices:true,optionalServices:SVCS}:{filters:[{namePrefix:'Strobo'}],optionalServices:SVCS});
-    B.dev=dev;dev.addEventListener('gattserverdisconnected',()=>{B.ok=false;B.c1=B.c3=null;status('Desconectado — mostrando só na tela');$('bcon').textContent='Conectar strobo';log('desconectado')});
+    B.dev=dev;dev.addEventListener('gattserverdisconnected',()=>{B.ok=false;clearInterval(B.vivo);B.st9='';B.c1=B.c3=null;status('Desconectado — mostrando só na tela');$('bcon').textContent='Conectar strobo';log('desconectado')});
     status('Conectando em '+(dev.name||'aparelho')+'…','wait');log('conectando '+(dev.name||''));
     const g=await dev.gatt.connect();let svc=null;
     for(const u of SVCS){try{svc=await g.getPrimaryService(u);log('serviço '+u);break}catch(e){log('sem serviço '+u.slice(4,8)+' ('+errTxt(e)+')')}}
@@ -190,7 +191,7 @@ async function conectar(todos){
     B.c1=await svc.getCharacteristic(U(0xfff1));B.c3=await svc.getCharacteristic(U(0xfff3));const c2=await svc.getCharacteristic(U(0xfff2));log('características ok');
     c2.addEventListener('characteristicvaluechanged',onNotify);await c2.startNotifications();
     $('bcon').textContent='Desconectar';status('Entrando com a senha…','wait');
-    q3([7,0x0c,0x31,0x32,0x33,0x34]);
+    await new Promise(r=>setTimeout(r,1000));q3([7,0x0c,0x31,0x32,0x33,0x34]);
     setTimeout(()=>{if(!B.ok&&!B.recusou&&B.dev&&B.c1){B.ok=true;status('Conectado (sem confirmação da senha)','on');applyBri()}},2500);
   }catch(e){const t=errTxt(e);log('ERRO: '+t);status((e&&e.name==='NotFoundError')||/cancel/i.test(t)?'Busca cancelada ou strobo não encontrado ('+t+')':'Não conectou: '+t,'wait');$('btodos').hidden=false}}
 function desconectar(){try{B.dev&&B.dev.gatt.disconnect()}catch(e){}}
