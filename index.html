@@ -137,7 +137,8 @@ details summary{cursor:pointer;min-height:28px}
     </section>
     <section class="card"><h2>Efeitos já nomeados</h2><ul class="names" id="nomes"></ul>
       <button class="btn" id="cpnomes">Copiar lista</button>
-      <div class="seg" style="margin-top:14px"><button class="btn" id="bteste">Teste automático de comandos (12)</button></div>
+      <div class="seg" style="margin-top:14px"><button class="btn big" id="bfarol">Teste farol separado (10)</button></div>
+      <div class="seg" style="margin-top:8px"><button class="btn" id="bteste">Teste automático de comandos (12)</button></div>
       <p id="tnum" style="font:800 56px/1 'Saira Condensed',sans-serif;text-align:center;margin:12px 0 0" hidden></p></section>
   </div>
 
@@ -145,6 +146,7 @@ details summary{cursor:pointer;min-height:28px}
   <details class="card" style="margin-top:16px"><summary><b>Registro Bluetooth</b> (para mandar ao Claude se algo der errado)</summary>
     <div class="seg" style="margin:10px 0"><button class="btn" id="cplog">Copiar registro</button></div><pre id="log"></pre></details>
   <details class="card" style="margin-top:12px"><summary><b>Histórico</b></summary><ul>
+    <li><b>09/12/2026 · v1.6</b> — Teste para achar o comando de farol separado (para os efeitos em sequência).</li>
     <li><b>09/12/2026 · v1.5</b> — Botões claros para os dois microfones: do celular (liga/desliga) e da central (0 = desligado).</li>
     <li><b>09/12/2026 · v1.4</b> — Resposta da central em 0 (treme menos) e botão para escolher, nos Efeitos de fábrica, o código que deixa a luz firme.</li>
     <li><b>09/12/2026 · v1.3</b> — Pisca mais natural: flash padrão 120 ms, ritmo compensando o tempo do Bluetooth, brilho 100% ao conectar, todas as cores ligadas, ajuste "Resposta da central".</li>
@@ -158,7 +160,7 @@ details summary{cursor:pointer;min-height:28px}
 
 <script>
 {
-const VERSAO='v1.5';
+const VERSAO='v1.6';
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSAO;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -335,6 +337,11 @@ function enviaFixa(){paint(hex2(S.fixa));B.last='';if(B.ok)wr(B.c1,frame1(S.mc,h
 function enviaCod(){paint(null);B.last='';if(B.ok)wr(B.c1,frame1(S.cod,hex2(S.fixa),S.p1,S.p2),'FFF1');$('cnome').value=nomes[S.cod]||''}
 const RED=()=>frame1(0x0c,[255,0,0]);const fxb=(i,v)=>{const f=RED();f[i]=v;return f};
 const TESTES=[['FFF4 recebe o quadro vermelho',()=>wr(B.c4,RED(),'FFF4')],['FFF4 recebe 01',()=>wr(B.c4,[1],'FFF4')],['Quadro com 1º byte 01',()=>wr(B.c1,fxb(0,1),'FFF1')],['Quadro com 1º byte 03',()=>wr(B.c1,fxb(0,3),'FFF1')],['Quadro com 1º byte 0F',()=>wr(B.c1,fxb(0,0x0f),'FFF1')],['Quadro com byte 4 = 02',()=>wr(B.c1,fxb(4,2),'FFF1')],['Quadro com byte 8 = 02',()=>wr(B.c1,fxb(8,2),'FFF1')],['FFF3 01 01',()=>q3([1,1])],['FFF3 01 02',()=>q3([1,2])],['FFF3 08 02',()=>q3([8,2])],['FFF3 07 0B',()=>q3([7,0x0b])],['FFF3 07 0A',()=>q3([7,0x0a])]];
+const TFAROL=[[9,0x01],[14,0x01],[9,0x05],[10,0x01],[11,0x01],[12,0x01],[13,0x01],[4,0x01],[8,0x01],[0,0x01]];
+async function testeFarol(){if(!B.ok){status('Conecte o strobo antes do teste','wait');return}if(testando)return;testando=true;const n=$('tnum');n.hidden=false;
+  try{for(let i=0;i<TFAROL.length;i++){const [pos,v]=TFAROL[i];const f=frame1(S.mc,[255,0,0]);f[pos]=v;n.textContent='Teste '+(i+1);log('=== FAROL '+(i+1)+': byte '+pos+' = '+h2x(v));
+      await wr(B.c1,f,'FFF1');await sleep(2600);await wr(B.c1,frame1(S.mc,[0,0,0]),'');await sleep(500)}}
+  finally{testando=false;B.last='';n.textContent='Fim. Em qual número acendeu só 1 ou 2 faróis?'}}
 async function teste(){if(!B.ok){status('Conecte o strobo antes do teste','wait');return}if(testando)return;testando=true;const n=$('tnum');n.hidden=false;
   try{for(let i=0;i<TESTES.length;i++){n.textContent='Teste '+(i+1);log('=== TESTE '+(i+1)+': '+TESTES[i][0]);await TESTES[i][1]();await sleep(300);await q3([7,9]);await wr(B.c1,RED(),'FFF1');await sleep(3400)}}
   finally{testando=false;B.last='';n.textContent='Fim. Qual número acendeu?'}}
@@ -387,6 +394,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.id==='bdesl'){paint(null);B.last='';if(B.ok)wr(B.c1,frame1(0x00,hex2(S.fixa)),'FFF1');return}
   else if(b.id==='bacorda'){if(B.ok){q3([0x01,0x02],'FFF3 acordar');enviaFixa()}return}
   else if(b.id==='bteste'){teste();return}
+  else if(b.id==='bfarol'){testeFarol();return}
   else if(b.id==='cplog'){copiar(B.logs.join('\n'),b);return}
   else if(b.id==='cpnomes'){copiar(Object.keys(nomes).map(Number).sort((a,b)=>a-b).map(k=>h2x(k)+' — '+nomes[k]).join('\n'),b);return}
   else return;

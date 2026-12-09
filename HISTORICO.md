@@ -87,3 +87,7 @@
 
 ## 09/12/2026 — v1.5
 - Ele pediu para desativar o microfone. Hipótese forte: byte 2 do quadro (0C ... P1) = sensibilidade do MICROFONE INTERNO da central (app manda 25; com 0 o tremido melhorou = central parou de reagir ao barulho). Ajuste renomeado 'Microfone da central (0 = desligado)', padrão 0. Botão do microfone do celular mostra LIGADO/desligado.
+
+## 09/12/2026 — v1.6
+- Pedido: efeito em sequência (cada farol acende numa hora). Sem comando de farol separado ainda.
+- Hipótese: bytes 9 e 14 do quadro (sempre FF) = máscara de faróis. Teste farol separado (aba Efeitos de fábrica), quadro vermelho 2,6 s cada: 1 byte9=01 · 2 byte14=01 · 3 byte9=05 · 4 byte10=01 · 5 byte11=01 · 6 byte12=01 · 7 byte13=01 · 8 byte4=01 · 9 byte8=01 · 10 byte0=01.
