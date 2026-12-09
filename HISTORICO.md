@@ -51,3 +51,8 @@
 ## 09/12/2026 — v0.7
 - Registro da v0.6: login ok, status 07 09 = `64 10 08 00 00 08 10 00` (Android quando funcionava: `... 10 02`). Quadros FFF1 iguais ao app, faróis apagados.
 - Hipótese: comando FFF3 `N xx` grava o byte N-1 do status (02 → byte 1 = brilho confirmado). Então `09 02` devolveria o byte 8 a 02. Botão de teste "Acordar faróis (09 02)" na aba Cor fixa, que reconsulta o status e reenvia a cor.
+
+## 09/12/2026 — teste da v0.7 (não acendeu)
+- `09 02` não mudou nada: status continua `64 10 08 00 00 08 10 00`. Hipótese descartada.
+- Fatos: quadros FFF1 do site são idênticos byte a byte aos do app (log Android) e aceitos; diferença só no estado (byte 8 do status 00 × 02). Ao FECHAR o app oficial (iPhone) os faróis APAGAM; ao abrir, ele os acende → existe um comando de "acordar" que o log antigo não tem (naquele dia a central já estava em 02).
+- PRÓXIMO (outro dia, Android emprestado): gravar log HCI com o roteiro: faróis apagados → abrir app e NÃO tocar em nada por 10 s (faróis devem acender) → vermelho → esperar 5 s → fechar o app (apagam) → abrir de novo, esperar 10 s → gerar Relatório de bug. Procurar no log o que o app manda entre o login e o 1º quadro, e o que manda ao fechar.
