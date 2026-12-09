@@ -63,3 +63,11 @@
 ## 09/12/2026 — v0.9 ✅ ACENDEU
 - No teste automático da v0.8 os faróis acenderam no TESTE 9 = FFF3 `01 02` (o teste 8, `01 01`, roda logo antes; a confirmar se só o 01 02 basta).
 - v0.9 manda `01 02` logo depois do login (antes dos quadros). Botão "Acordar faróis" na aba Cor fixa também manda 01 02.
+
+## 09/12/2026 — v1.0 e v1.1 (efeitos)
+- Com o 01 02 os faróis acenderam pelo site. Ele pediu muitos efeitos no padrão AJK e "pisca trocando de cor"; depois pediu piscar com a cor mudando AOS POUCOS (transição), não a cada piscada.
+- MOTOR NOVO (v1.0): antes só a última cor ia para a fila e o "apagar" passava na frente da cor → piscadas perdidas. Agora cada passo [cor, tempo] espera a escrita BLE terminar (~60–90 ms) antes do próximo: toda piscada chega. Escritas em fila única (promise chain); sinal de vida 07 09 a cada 3 s só com a fila vazia.
+- Efeitos AJK (tabela de efeitos da saída strobo do manual Rítmico 3.0): troca lenta, strobo lento, lento alternado, rápido, rápido alternado, safety car, strobo especial, especial alternado, fade, fade alternado, ligado direto (+ "pisca trocando cor"). Scan lento e VU ficam para quando acharmos farol separado.
+- Criados: arco-íris pisca, batida dupla, tri-cor, metralhadora, disco, relâmpago, sirene, respiração arco-íris, pulso, escada de cores.
+- v1.1 Grupo "Pisca com transição" (cor muda aos poucos, mistura suave entre as cores ligadas): pisca degradê, pisca arco-íris suave, rápido degradê, duplo degradê, rajada degradê, brilho + pisca, onda. Ajuste "Suavidade da transição" (piscadas por cor, 3–40). Modo Áudio: cada batida = uma piscada no estilo do efeito (nos de transição a cor também desliza).
+- Testado no PC com strobo simulado: todos os 29 efeitos rodam sem erro e mandam os quadros na ordem; áudio com 4 batidas = 4 piscadas de cores diferentes.
