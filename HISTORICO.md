@@ -101,3 +101,8 @@
 - Pedido: bater só com o GRAVE, sem a voz (voz estava acendendo).
 - Microfone do celular: FFT 4096 (≈12 Hz por faixa), grave = média 40–110 Hz, voz = 300–2500 Hz; batida só se grave > 0,2, grave > média×(1,3 alta | 1,6 baixa), subida rápida > 0,035, grave > voz×1,35, e 180 ms desde a última.
 - O microfone da CENTRAL (efeito Batida pela central / byte 2) não tem filtro: se a voz fizer piscar, baixar a Sensibilidade.
+
+## 09/12/2026 — v1.9
+- Teste farol separado (v1.6): TODOS os 10 acenderam os 4 juntos → nenhum desses bytes é máscara de farol.
+- Pedido: arco-íris acendendo um farol e apagando o outro em sequência, sem microfone.
+- Saída: grupo 'Sequência' usa um efeito de fábrica da central (código S.mseq, padrão 0F — visto no log do app; 12 também) com byte 2 = 25 e o site trocando a cor (arco-íris a cada 500 ms ou cores AJK). Explorador manda os códigos com byte 2 = 25 e tem 'Usar na Sequência'. Falta ele dizer qual código faz corrida.

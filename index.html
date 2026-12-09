@@ -84,6 +84,8 @@ details summary{cursor:pointer;min-height:28px}
 
   <div id="t_site" class="grid">
     <section class="card" style="grid-column:1/-1"><h2>Efeito</h2>
+      <p class="grp">Sequência (usa um efeito da própria central)</p><div class="fx" id="fxS"></div>
+      <p class="note" id="seqTxt" style="margin:-6px 0 14px"></p>
       <p class="grp">Na batida (pisca só quando tem som, cor do degradê mudando)</p><div class="fx" id="fxB"></div>
       <p class="grp">Pisca com transição (a cor muda aos poucos)</p><div class="fx" id="fxT"></div>
       <p class="grp">Estilo AJK (tabela do Rítmico 3.0)</p><div class="fx" id="fxA"></div>
@@ -130,7 +132,7 @@ details summary{cursor:pointer;min-height:28px}
   <div id="t_fab" class="grid" hidden>
     <section class="card"><h2>Explorador de efeitos de fábrica</h2>
       <div class="code"><button class="btn" id="cmenos" aria-label="Código anterior">◀</button><b id="ccod">00</b><button class="btn" id="cmais" aria-label="Próximo código">▶</button><button class="btn" id="cenv">Enviar</button></div>
-      <div class="seg"><button class="btn" id="cvar" aria-pressed="false">Testar um por um (4 s cada)</button><button class="btn big" id="cusar">Usar este código nos efeitos</button></div>
+      <div class="seg"><button class="btn" id="cvar" aria-pressed="false">Testar um por um (4 s cada)</button><button class="btn big" id="cusar">Usar como cor firme</button><button class="btn big" id="cuseq">Usar na Sequência</button></div>
       <p class="note" id="cusado"></p>
       <label class="sl" style="margin-top:14px">Ajuste 1 (byte 2; o app usa 25)<output id="o_p1"></output><input type="range" id="p1" min="0" max="255" value="25"></label>
       <label class="sl">Ajuste 2 (byte 3; o app usa 1)<output id="o_p2"></output><input type="range" id="p2" min="0" max="3" value="1"></label>
@@ -148,6 +150,7 @@ details summary{cursor:pointer;min-height:28px}
   <details class="card" style="margin-top:16px"><summary><b>Registro Bluetooth</b> (para mandar ao Claude se algo der errado)</summary>
     <div class="seg" style="margin:10px 0"><button class="btn" id="cplog">Copiar registro</button></div><pre id="log"></pre></details>
   <details class="card" style="margin-top:12px"><summary><b>Histórico</b></summary><ul>
+    <li><b>09/12/2026 · v1.9</b> — Efeitos de Sequência usando um efeito da própria central (padrão 0F) com a cor girando no arco-íris; botão "Usar na Sequência" no explorador.</li>
     <li><b>09/12/2026 · v1.8</b> — Microfone do celular só com o grave (40–110 Hz) e ignorando a voz.</li>
     <li><b>09/12/2026 · v1.7</b> — Piscar mais lento (velocidade padrão 3, vai até bem lento) e efeitos Na batida: pelo microfone do celular ou pelo microfone da central, com a cor do degradê mudando.</li>
     <li><b>09/12/2026 · v1.6</b> — Teste para achar o comando de farol separado (para os efeitos em sequência).</li>
@@ -164,7 +167,7 @@ details summary{cursor:pointer;min-height:28px}
 
 <script>
 {
-const VERSAO='v1.8';
+const VERSAO='v1.9';
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSAO;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -175,7 +178,7 @@ const esc=(c,k)=>c.map(v=>Math.round(v*k));
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
-const S={aba:'site',fx:'degrade',tr:14,m13:1,m14:1,m17:1,mc:12,senc:25,modo:'auto',cores:[1,1,1,1,1,1,1,1],vel:3,dur:120,bri:100,bpm:128,sens:2,mus:false,rnd:false,rint:8,fixa:'#ff0000',cod:0,p1:0,p2:1};
+const S={aba:'site',fx:'degrade',mseq:15,tr:14,m13:1,m14:1,m17:1,mc:12,senc:25,modo:'auto',cores:[1,1,1,1,1,1,1,1],vel:3,dur:120,bri:100,bpm:128,sens:2,mus:false,rnd:false,rint:8,fixa:'#ff0000',cod:0,p1:0,p2:1};
 const KEY='strobo-str04-v2';
 let mem=Array(7).fill(null),nomes={},rec=false;
 try{const m=JSON.parse(localStorage.getItem(KEY+'-mem')||'null');if(Array.isArray(m)&&m.length===7)mem=m}catch(e){}
@@ -192,6 +195,9 @@ function mistura(t){const a=cs();if(a.length<2)return a[0];const n=a.length,x=((
 function* flashes(c,n,gap){for(let k=0;k<n;k++){yield [c,D()];yield [null,G(gap)]}}
 function* fade(a,b,passos,ms){for(let k=0;k<=passos;k++){const t=k/passos;yield [a.map((v,i)=>Math.round(v+(b[i]-v)*t)),G(ms)]}}
 const FX=[
+ // ---- sequência da central ----
+ ['S','seqArco','Sequência arco-íris','efeito da central com a cor girando no arco-íris',function*(){let h=0;for(;;){yield [hue(h),G(500)];h+=25}}],
+ ['S','seqCores','Sequência cores AJK','efeito da central trocando pelas cores ligadas',function*(){let i=0;for(;;){const a=cs();yield [a[i++%a.length],G(1600)]}}],
  // ---- na batida ----
  ['B','batCel','Batida pelo celular','microfone do iPhone: cada batida uma piscada, cor desliza',function*(){for(;;)yield [null,100]}],
  ['B','batCentral','Batida pela central','microfone da central pisca no som; o site desliza a cor',function*(){let t=0;for(;;){yield [mistura(t),G(220)];t+=0.6/S.tr}}],
@@ -245,6 +251,7 @@ const FX=[
 ];
 const FXK=Object.fromEntries(FX.map(f=>[f[1],f]));
 if(!FXK[S.fx])S.fx='degrade';if(!S.tr)S.tr=14;
+if(S.mseq==null)S.mseq=15;
 if(!S.m17){S.m17=1;S.vel=3;if(!S.senc)S.senc=25}
 if(!S.m14){S.m14=1;S.p1=0;S.mc=12}
 if(!S.m13){S.m13=1;S.dur=120;S.bri=100;S.cores=[1,1,1,1,1,1,1,1];S.rnd=false}
@@ -305,7 +312,7 @@ function paint(c){const b=S.bri/100,cc=c&&c.map(v=>Math.round(v*b)),k=cc?cc.join
 
 /* ---------- motor: cada passo espera o strobo confirmar ---------- */
 let dbg=0;async function mostra(c,ms){paint(c);const k=c?c.join():'0,0,0';const t0=performance.now();
-  if(k!==B.last){B.last=k;if(B.ok){const f=frame1(S.mc,c||[0,0,0],S.fx==='batCentral'&&S.modo==='auto'?S.senc:null);await wr(B.c1,f,dbg>0?'FFF1':'');if(dbg>0)dbg--}else await sleep(45)}
+  if(k!==B.last){B.last=k;if(B.ok){const sq=FXK[S.fx][0]==='S';const f=frame1(sq?S.mseq:S.mc,c||[0,0,0],sq?25:S.fx==='batCentral'&&S.modo==='auto'?S.senc:null);await wr(B.c1,f,dbg>0?'FFF1':'');if(dbg>0)dbg--}else await sleep(45)}
   const resto=ms-(performance.now()-t0);if(resto>0)await sleep(resto)}
 let it=null,itK='',beatPend=0,lastBeat=-1e4,nextBeat=performance.now(),beatN=0,testando=false,ai=0;
 function beat(){beatPend=1;lastBeat=performance.now();beatN++}
@@ -345,7 +352,7 @@ function tick(now){
 
 /* ---------- cor fixa, explorador e teste ---------- */
 function enviaFixa(){paint(hex2(S.fixa));B.last='';if(B.ok)wr(B.c1,frame1(S.mc,hex2(S.fixa)),'FFF1')}
-function enviaCod(){paint(null);B.last='';if(B.ok)wr(B.c1,frame1(S.cod,hex2(S.fixa),S.p1,S.p2),'FFF1');$('cnome').value=nomes[S.cod]||''}
+function enviaCod(){paint(null);B.last='';if(B.ok)wr(B.c1,frame1(S.cod,hex2(S.fixa),25,S.p2),'FFF1');$('cnome').value=nomes[S.cod]||''}
 const RED=()=>frame1(0x0c,[255,0,0]);const fxb=(i,v)=>{const f=RED();f[i]=v;return f};
 const TESTES=[['FFF4 recebe o quadro vermelho',()=>wr(B.c4,RED(),'FFF4')],['FFF4 recebe 01',()=>wr(B.c4,[1],'FFF4')],['Quadro com 1º byte 01',()=>wr(B.c1,fxb(0,1),'FFF1')],['Quadro com 1º byte 03',()=>wr(B.c1,fxb(0,3),'FFF1')],['Quadro com 1º byte 0F',()=>wr(B.c1,fxb(0,0x0f),'FFF1')],['Quadro com byte 4 = 02',()=>wr(B.c1,fxb(4,2),'FFF1')],['Quadro com byte 8 = 02',()=>wr(B.c1,fxb(8,2),'FFF1')],['FFF3 01 01',()=>q3([1,1])],['FFF3 01 02',()=>q3([1,2])],['FFF3 08 02',()=>q3([8,2])],['FFF3 07 0B',()=>q3([7,0x0b])],['FFF3 07 0A',()=>q3([7,0x0a])]];
 const TFAROL=[[9,0x01],[14,0x01],[9,0x05],[10,0x01],[11,0x01],[12,0x01],[13,0x01],[4,0x01],[8,0x01],[0,0x01]];
@@ -364,7 +371,7 @@ const fxBtn=f=>`<button class="btn" data-fx="${f[1]}" aria-pressed="${S.fx===f[1
 function render(){
   $('tabs').innerHTML=[['site','Efeitos'],['fixa','Cor fixa'],['fab','Efeitos de fábrica']].map(([k,t])=>`<button class="btn" data-aba="${k}" aria-pressed="${S.aba===k}">${t}</button>`).join('');
   $('t_site').hidden=S.aba!=='site';$('t_fixa').hidden=S.aba!=='fixa';$('t_fab').hidden=S.aba!=='fab';
-  $('fxB').innerHTML=FX.filter(f=>f[0]==='B').map(fxBtn).join('');$('fxT').innerHTML=FX.filter(f=>f[0]==='T').map(fxBtn).join('');$('fxX').innerHTML=FX.filter(f=>f[0]==='X').map(fxBtn).join('');$('fxA').innerHTML=FX.filter(f=>f[0]==='A').map(fxBtn).join('');$('fxN').innerHTML=FX.filter(f=>f[0]==='N').map(fxBtn).join('');
+  $('fxS').innerHTML=FX.filter(f=>f[0]==='S').map(fxBtn).join('');$('seqTxt').textContent='Código da central usado: '+h2x(S.mseq)+(nomes[S.mseq]?' — '+nomes[S.mseq]:'')+'. Troque em Efeitos de fábrica → "Usar na Sequência".';$('fxB').innerHTML=FX.filter(f=>f[0]==='B').map(fxBtn).join('');$('fxT').innerHTML=FX.filter(f=>f[0]==='T').map(fxBtn).join('');$('fxX').innerHTML=FX.filter(f=>f[0]==='X').map(fxBtn).join('');$('fxA').innerHTML=FX.filter(f=>f[0]==='A').map(fxBtn).join('');$('fxN').innerHTML=FX.filter(f=>f[0]==='N').map(fxBtn).join('');
   $('modo').innerHTML=[['auto','Auto'],['audio','Áudio (na batida)']].map(([k,t])=>`<button class="btn" data-m="${k}" aria-pressed="${S.modo===k}">${t}</button>`).join('');
   $('modoTxt').textContent=S.modo==='auto'?'O efeito roda sozinho na velocidade escolhida.':'Cada batida = uma piscada de cor nova, no estilo do efeito escolhido. A batida vem do microfone, da música simulada ou do botão Bater.';
   $('bmic').setAttribute('aria-pressed',!!mic);$('bmic').textContent=mic?'Microfone do celular: LIGADO (toque para desligar)':'Microfone do celular: desligado';
@@ -372,7 +379,7 @@ function render(){
   $('sw2').innerHTML=CORES.map(([n,h],i)=>`<button class="chip${i===2?' dk':''}" data-f="${h}" aria-pressed="${S.fixa===h}" style="background:${h}">${n}</button>`).join('');
   $('cfix').value=S.fixa;
   for(const id of ['vel','dur','bri','bpm','sens','rint','p1','p2','tr','senc'])$(id).value=S[id];$('p1b').value=Math.min(60,S.p1);$('bri2').value=S.bri;
-  outs();$('rnd').setAttribute('aria-pressed',S.rnd);$('mus').setAttribute('aria-pressed',S.mus);$('ccod').textContent=h2x(S.cod);$('cusado').textContent='Código usado nos efeitos e na cor fixa: '+h2x(S.mc)+(S.mc===12?' (0C, o do app)':'');$('cvar').setAttribute('aria-pressed',!!varT);
+  outs();$('rnd').setAttribute('aria-pressed',S.rnd);$('mus').setAttribute('aria-pressed',S.mus);$('ccod').textContent=h2x(S.cod);$('cusado').textContent='Cor firme: '+h2x(S.mc)+' · Sequência: '+h2x(S.mseq);$('cvar').setAttribute('aria-pressed',!!varT);
   $('mem').innerHTML=mem.map((m,i)=>`<button class="btn${m?' has':''}" data-mem="${i}" aria-label="Memória ${i+1}">${i+1}</button>`).join('');
   const ks=Object.keys(nomes).map(Number).sort((a,b)=>a-b);
   $('nomes').replaceChildren(...(ks.length?ks.map(k=>{const e=document.createElement('li');e.textContent=h2x(k)+' — '+nomes[k];return e}):[Object.assign(document.createElement('li'),{textContent:'Nenhum ainda.'})]));
@@ -399,6 +406,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.id==='rec'){rec=!rec;b.setAttribute('aria-pressed',rec);$('memTxt').textContent=rec?'Escolha o número da memória para gravar.':'Toque em REC e depois num número para gravar. Toque no número para usar.';return}
   else if(b.id==='cmenos'||b.id==='cmais'){S.cod=(S.cod+(b.id==='cmais'?1:63))&0x3f;enviaCod()}
   else if(b.id==='cenv'){enviaCod()}
+  else if(b.id==='cuseq'){S.mseq=S.cod;varT=0;log('código da Sequência: '+h2x(S.mseq))}
   else if(b.id==='cusar'){S.mc=S.cod;varT=0;log('código da cor nos efeitos: '+h2x(S.mc))}
   else if(b.id==='cvar'){varT=varT?0:performance.now();if(varT)enviaCod()}
   else if(b.id==='bliga'){enviaFixa();return}
