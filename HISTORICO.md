@@ -36,3 +36,6 @@
 
 ## 09/12/2026 — v0.3 (site próprio)
 - A pedido dele, saiu do site da Woestehoff: repositório MayconWoes/strobo (público) + GitHub Pages → https://mayconwoes.github.io/strobo/ , sem login. Pasta /strobo removida do site da Woestehoff.
+
+## 09/12/2026 — v0.4
+- No Bluefy a conexão deu 'Não conectou: undefined' (erro sem mensagem). Trocados os UUIDs para o formato completo de 128 bits (serviço 0x0427 e FFF1/FFF2/FFF3), erro mostrado por inteiro (nome + mensagem) e registro de cada etapa da conexão.
