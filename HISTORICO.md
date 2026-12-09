@@ -80,3 +80,7 @@
 - Suspeitas: flash de 40 ms + latência BLE irregular (60–90 ms) → luz não chega a acender inteira; byte 2 (19 = 25) pode ser suavização da central; estado salvo (3 h) podia estar só com vermelho ligado.
 - Feito: flash padrão 120 ms (faixa 40–400); motor desconta o tempo da escrita BLE da pausa (ritmo regular); brilho `02 XX` enviado ao conectar (100%); migração única do estado salvo (todas as cores, 120 ms, brilho 100, random off); botão "Ligar todas as cores"; ajuste "Resposta da central" (byte 2, 0–60, app = 25) para testar flash mais seco; sinal de vida só quando parado; registro mostra os 12 primeiros quadros de cada efeito escolhido + cores ligadas.
 - Pedido pendente: sequência (cada farol acende numa hora) → precisa de comando de farol separado; procurar nos efeitos de fábrica (explorador) ou em novo log do Android.
+
+## 09/12/2026 — v1.4
+- Teste real: a COR FIXA (modo 0C) também treme; com byte 2 = 0 MELHOROU → 0C deve ser um efeito de strobo da própria central e o byte 2 é a velocidade dele. Precisa achar o código de cor FIRME.
+- Feito: byte 2 padrão 0 (migração m14); código do modo usado nos efeitos/cor fixa virou configurável (S.mc, padrão 0C); no explorador, 'Testar um por um' a cada 4 s e botão 'Usar este código nos efeitos'.
