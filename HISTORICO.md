@@ -47,3 +47,7 @@
 ## 09/12/2026 — v0.6
 - v0.5 ainda não acendeu. Pelo app oficial (iPhone) os faróis acendem; antes de conectar o site já estavam apagados; carro desligado.
 - Log do Android conferido de novo: nenhum pacote perdido. Diferenças restantes copiadas do app: espera 1 s entre notificação e senha; após login 07 0D, 07 09 ×4, 07 07, 07 09; consulta 07 09 a cada 2 s (sinal de vida); NÃO manda 02 (brilho) sozinho ao conectar; liga com 07 00 → 07 0C. Status 07 09 agora aparece no registro quando muda (comparar byte 8: Android 02, site 00).
+
+## 09/12/2026 — v0.7
+- Registro da v0.6: login ok, status 07 09 = `64 10 08 00 00 08 10 00` (Android quando funcionava: `... 10 02`). Quadros FFF1 iguais ao app, faróis apagados.
+- Hipótese: comando FFF3 `N xx` grava o byte N-1 do status (02 → byte 1 = brilho confirmado). Então `09 02` devolveria o byte 8 a 02. Botão de teste "Acordar faróis (09 02)" na aba Cor fixa, que reconsulta o status e reenvia a cor.

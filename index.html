@@ -113,6 +113,7 @@ details summary{cursor:pointer;min-height:28px}
   <div id="t_fixa" class="grid" hidden>
     <section class="card"><h2>Cor fixa</h2><div class="sw" id="sw2"></div>
       <div class="seg" style="margin-top:12px"><button class="btn" id="bliga">Ligar strobo</button><button class="btn" id="bdesl">Desligar strobo</button></div>
+      <div class="seg" style="margin-top:8px"><button class="btn" id="bacorda" style="border-color:#ffb400">Acordar faróis (teste 09 02)</button></div>
       <p class="note">Ou escolha qualquer cor:</p><input type="color" id="cfix" value="#ff0000" aria-label="Escolher cor">
     </section>
     <section class="card"><h2>Brilho</h2><label class="sl">Brilho do strobo<output id="o_bri2"></output><input type="range" id="bri2" min="0" max="100" step="5" value="100"></label></section>
@@ -136,6 +137,7 @@ details summary{cursor:pointer;min-height:28px}
   <details class="card" style="margin-top:16px"><summary><b>Registro Bluetooth</b> (para mandar ao Claude se algo der errado)</summary>
     <div class="seg" style="margin:10px 0"><button class="btn" id="cplog">Copiar registro</button></div><pre id="log"></pre></details>
   <details class="card" style="margin-top:12px"><summary><b>Histórico</b></summary><ul>
+    <li><b>09/12/2026 · v0.7</b> — Botão de teste "Acordar faróis" (comando 09 02) na aba Cor fixa.</li>
     <li><b>09/12/2026 · v0.6</b> — Conexão copiando o app oficial passo a passo (espera 1 s, consultas de status, sinal de vida a cada 2 s, sem mandar brilho sozinho).</li>
     <li><b>09/12/2026 · v0.5</b> — Comando de cor igual ao do app original (bytes 19 01), liga o strobo ao conectar, botões Ligar/Desligar.</li>
     <li><b>09/12/2026 · v0.4</b> — Conexão compatível com o Bluefy (códigos Bluetooth no formato completo) e erro explicado na tela.</li>
@@ -146,7 +148,7 @@ details summary{cursor:pointer;min-height:28px}
 
 <script>
 {
-const VERSAO='v0.6';
+const VERSAO='v0.7';
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSAO;
 const CORES=[['Vermelho','#ff0000'],['Verde','#00ff00'],['Azul','#0000ff'],['Branco','#ffffff'],['Ciano','#00ffff'],['Rosa','#ff00ff'],['Amarelo','#ffff00'],['Laranja','#ff6200']];
@@ -285,6 +287,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.id==='cmenos'||b.id==='cmais'){S.cod=(S.cod+(b.id==='cmais'?1:63))&0x3f;enviaCod()}
   else if(b.id==='cenv'){enviaCod()}
   else if(b.id==='bliga'){B.last='';send1(frame1(0x0c,hex2(S.fixa)));return}
+  else if(b.id==='bacorda'){log('TESTE: acordar faróis (09 02)');q3([0x09,0x02]);q3([7,0x09]);setTimeout(()=>{B.last='';send1(frame1(0x0c,hex2(S.fixa)))},500);return}
   else if(b.id==='bdesl'){B.last='';send1(frame1(0x00,hex2(S.fixa)));return}
   else if(b.id==='cvar'){varT=varT?0:performance.now();if(varT)enviaCod()}
   else if(b.id==='cplog'){copiar(B.logs.join('\n'),b);return}
