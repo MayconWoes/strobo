@@ -59,3 +59,7 @@
 
 ## 09/12/2026 — v0.8
 - Teste automático (aba Cor fixa): 12 candidatos, um a cada 4 s, cada um seguido de 07 09 e quadro vermelho normal. 1 FFF4←quadro vermelho · 2 FFF4←01 · 3 quadro byte0=01 · 4 byte0=03 · 5 byte0=0F · 6 byte4=02 · 7 byte8=02 · 8 FFF3 01 01 · 9 FFF3 01 02 · 10 FFF3 08 02 · 11 FFF3 07 0B · 12 FFF3 07 0A. Evitados comandos que poderiam trocar senha/config.
+
+## 09/12/2026 — v0.9 ✅ ACENDEU
+- No teste automático da v0.8 os faróis acenderam no TESTE 9 = FFF3 `01 02` (o teste 8, `01 01`, roda logo antes; a confirmar se só o 01 02 basta).
+- v0.9 manda `01 02` logo depois do login (antes dos quadros). Botão "Acordar faróis" na aba Cor fixa também manda 01 02.

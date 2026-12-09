@@ -14,5 +14,6 @@ Dono: Maycon (não programa). Projeto pessoal: controlar o strobo Stetsom STR04 
 - Login: FFF3 `07 0C 31 32 33 34 00 00 00` (senha 1234) → notificação `0C 01` = ok. Depois `07 0D`, `07 09` (status), `07 07` (devolve o quadro atual de 15 bytes).
 - Quadro FFF1 (15 bytes): `07 MODO P1 P2 00 R G B 00 FF 00 00 00 00 FF`. MODO 0C = cor fixa. Vistos 00, 0F, 12 (efeitos de fábrica, nomes ainda desconhecidos). P1/P2: app manda 19 01, central devolve 32 00 (significado não confirmado).
 - Brilho: FFF3 `02 XX` (00–64 = 0–100%).
+- ACORDAR FARÓIS: FFF3 `01 02` (achado no teste automático 9, 09/12). Sem ele a central aceita os quadros mas os faróis ficam apagados (status 07 09 termina em 00 em vez de 02). Ao fechar, o app oficial apaga os faróis (provável `01 00`, a confirmar).
 - Cada write leva ~40–60 ms → flash mínimo ~50 ms. Efeitos do site = mandar cor fixa e 000000 em sequência (só uma cor para os 4 faróis; comando de farol separado ainda não achado).
 - Script que decodifica btsnoop: ver HISTORICO (parser simples de ATT; bugreport Android → FS/data/log/bt/btsnoop_hci.log).

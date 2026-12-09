@@ -113,9 +113,9 @@ details summary{cursor:pointer;min-height:28px}
   <div id="t_fixa" class="grid" hidden>
     <section class="card"><h2>Cor fixa</h2><div class="sw" id="sw2"></div>
       <div class="seg" style="margin-top:12px"><button class="btn" id="bliga">Ligar strobo</button><button class="btn" id="bdesl">Desligar strobo</button></div>
-      <div class="seg" style="margin-top:8px"><button class="btn big" id="bteste">Teste automático (12 tentativas)</button></div>
+      <div class="seg" style="margin-top:8px"><button class="btn" id="bteste">Teste automático (12 tentativas)</button></div>
       <p id="tnum" style="font:800 64px/1 'Saira Condensed',sans-serif;text-align:center;margin:12px 0 0" hidden></p>
-      <div class="seg" style="margin-top:8px"><button class="btn" id="bacorda" style="border-color:#ffb400">Acordar faróis (teste 09 02)</button></div>
+      <div class="seg" style="margin-top:8px"><button class="btn" id="bacorda" style="border-color:#ffb400">Acordar faróis</button></div>
       <p class="note">Ou escolha qualquer cor:</p><input type="color" id="cfix" value="#ff0000" aria-label="Escolher cor">
     </section>
     <section class="card"><h2>Brilho</h2><label class="sl">Brilho do strobo<output id="o_bri2"></output><input type="range" id="bri2" min="0" max="100" step="5" value="100"></label></section>
@@ -139,6 +139,7 @@ details summary{cursor:pointer;min-height:28px}
   <details class="card" style="margin-top:16px"><summary><b>Registro Bluetooth</b> (para mandar ao Claude se algo der errado)</summary>
     <div class="seg" style="margin:10px 0"><button class="btn" id="cplog">Copiar registro</button></div><pre id="log"></pre></details>
   <details class="card" style="margin-top:12px"><summary><b>Histórico</b></summary><ul>
+    <li><b>09/12/2026 · v0.9</b> — Achado o comando que acorda os faróis (01 02, teste 9): mandado sozinho ao conectar.</li>
     <li><b>09/12/2026 · v0.8</b> — Teste automático com 12 comandos candidatos para acordar os faróis.</li>
     <li><b>09/12/2026 · v0.7</b> — Botão de teste "Acordar faróis" (comando 09 02) na aba Cor fixa.</li>
     <li><b>09/12/2026 · v0.6</b> — Conexão copiando o app oficial passo a passo (espera 1 s, consultas de status, sinal de vida a cada 2 s, sem mandar brilho sozinho).</li>
@@ -151,7 +152,7 @@ details summary{cursor:pointer;min-height:28px}
 
 <script>
 {
-const VERSAO='v0.8';
+const VERSAO='v0.9';
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSAO;
 const CORES=[['Vermelho','#ff0000'],['Verde','#00ff00'],['Azul','#0000ff'],['Branco','#ffffff'],['Ciano','#00ffff'],['Rosa','#ff00ff'],['Amarelo','#ffff00'],['Laranja','#ff6200']];
@@ -181,7 +182,7 @@ async function pump(){if(B.busy||!B.dev)return;B.busy=true;
     if(!ch)break;await (ch.writeValueWithResponse?ch.writeValueWithResponse(d):ch.writeValue(d));if(!(n==='FFF3'&&d[0]===7&&d[1]===9&&B.ok&&B.st9))log('→ '+n+' '+hx(d))}}
   catch(e){log('ERRO ao enviar: '+e.message)}finally{B.busy=false;if(B.q3.length||B.pend1)setTimeout(pump,30)}}
 function onNotify(ev){const v=ev.target.value,b=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);log('← '+hx(b));
-  if(b[0]===0x0c){if(b[1]===1){B.ok=true;status('Conectado: '+(B.dev.name||'strobo'),'on');q3([7,0x0d]);for(let i=0;i<4;i++)q3([7,0x09]);q3([7,0x07]);q3([7,0x09]);B.vivo=setInterval(()=>{if(B.ok&&!B.q3.length&&!testando)q3([7,0x09])},2000);setTimeout(()=>{B.last='';send1(frame1(0x00,hex2(S.fixa)));setTimeout(()=>{B.last='';send1(frame1(0x0c,hex2(S.fixa)))},400)},800)}else{B.recusou=true;status('A central recusou a senha 1234','wait')}}
+  if(b[0]===0x0c){if(b[1]===1){B.ok=true;status('Conectado: '+(B.dev.name||'strobo'),'on');q3([7,0x0d]);for(let i=0;i<4;i++)q3([7,0x09]);q3([7,0x07]);q3([0x01,0x02]);q3([7,0x09]);log('acordar faróis (01 02)');B.vivo=setInterval(()=>{if(B.ok&&!B.q3.length&&!testando)q3([7,0x09])},2000);setTimeout(()=>{B.last='';send1(frame1(0x00,hex2(S.fixa)));setTimeout(()=>{B.last='';send1(frame1(0x0c,hex2(S.fixa)))},400)},800)}else{B.recusou=true;status('A central recusou a senha 1234','wait')}}
   else if(b[0]===0x07&&b.length>=15)B.cfg=[...b.slice(0,15)];
   else if(b[0]===0x09){const t='Status: '+hx(b.slice(1,9));if(t!==B.st9){B.st9=t;log(t)}}}
 async function conectar(todos){
@@ -315,7 +316,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.id==='cmenos'||b.id==='cmais'){S.cod=(S.cod+(b.id==='cmais'?1:63))&0x3f;enviaCod()}
   else if(b.id==='cenv'){enviaCod()}
   else if(b.id==='bliga'){B.last='';send1(frame1(0x0c,hex2(S.fixa)));return}
-  else if(b.id==='bacorda'){log('TESTE: acordar faróis (09 02)');q3([0x09,0x02]);q3([7,0x09]);setTimeout(()=>{B.last='';send1(frame1(0x0c,hex2(S.fixa)))},500);return}
+  else if(b.id==='bacorda'){log('acordar faróis (01 02)');q3([0x01,0x02]);q3([7,0x09]);setTimeout(()=>{B.last='';send1(frame1(0x0c,hex2(S.fixa)))},500);return}
   else if(b.id==='bteste'){teste();return}
   else if(b.id==='bdesl'){B.last='';send1(frame1(0x00,hex2(S.fixa)));return}
   else if(b.id==='cvar'){varT=varT?0:performance.now();if(varT)enviaCod()}
