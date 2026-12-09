@@ -91,3 +91,13 @@
 ## 09/12/2026 — v1.6
 - Pedido: efeito em sequência (cada farol acende numa hora). Sem comando de farol separado ainda.
 - Hipótese: bytes 9 e 14 do quadro (sempre FF) = máscara de faróis. Teste farol separado (aba Efeitos de fábrica), quadro vermelho 2,6 s cada: 1 byte9=01 · 2 byte14=01 · 3 byte9=05 · 4 byte10=01 · 5 byte11=01 · 6 byte12=01 · 7 byte13=01 · 8 byte4=01 · 9 byte8=01 · 10 byte0=01.
+
+## 09/12/2026 — v1.7
+- Pedido: piscar mais lento; e piscar SÓ na batida com a cor do degradê mudando.
+- Velocidade: pausa = base × (5/vel)^1,3 (vel 1 ≈ 8× mais lento), padrão 3 (migração m17).
+- Grupo 'Na batida': 'Batida pelo celular' (liga microfone do iPhone + modo Áudio; cada batida uma piscada, cor desliza pelo degradê) e 'Batida pela central' (hipótese: byte 2 = sensibilidade do microfone interno; manda o degradê com byte 2 = Sensibilidade (padrão 25) e a central pisca sozinha no som, sem atraso de Bluetooth).
+
+## 09/12/2026 — v1.8
+- Pedido: bater só com o GRAVE, sem a voz (voz estava acendendo).
+- Microfone do celular: FFT 4096 (≈12 Hz por faixa), grave = média 40–110 Hz, voz = 300–2500 Hz; batida só se grave > 0,2, grave > média×(1,3 alta | 1,6 baixa), subida rápida > 0,035, grave > voz×1,35, e 180 ms desde a última.
+- O microfone da CENTRAL (efeito Batida pela central / byte 2) não tem filtro: se a voz fizer piscar, baixar a Sensibilidade.

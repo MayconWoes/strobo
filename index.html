@@ -84,6 +84,7 @@ details summary{cursor:pointer;min-height:28px}
 
   <div id="t_site" class="grid">
     <section class="card" style="grid-column:1/-1"><h2>Efeito</h2>
+      <p class="grp">Na batida (pisca só quando tem som, cor do degradê mudando)</p><div class="fx" id="fxB"></div>
       <p class="grp">Pisca com transição (a cor muda aos poucos)</p><div class="fx" id="fxT"></div>
       <p class="grp">Estilo AJK (tabela do Rítmico 3.0)</p><div class="fx" id="fxA"></div>
       <p class="grp">Criados para você</p><div class="fx" id="fxN"></div>
@@ -93,6 +94,7 @@ details summary{cursor:pointer;min-height:28px}
       <label class="sl">Velocidade<output id="o_vel"></output><input type="range" id="vel" min="1" max="10" value="5"></label>
       <label class="sl">Duração do flash<output id="o_dur"></output><input type="range" id="dur" min="40" max="400" step="10" value="120"></label>
       <label class="sl">Microfone da central (0 = desligado)<output id="o_p1b"></output><input type="range" id="p1b" min="0" max="60" value="0"></label>
+      <label class="sl">Sensibilidade (Batida pela central)<output id="o_senc"></output><input type="range" id="senc" min="1" max="60" value="25"></label>
       <label class="sl">Suavidade da transição<output id="o_tr"></output><input type="range" id="tr" min="3" max="40" value="14"></label>
       <label class="sl">Brilho<output id="o_bri"></output><input type="range" id="bri" min="0" max="100" step="5" value="100"></label>
     </section>
@@ -102,7 +104,7 @@ details summary{cursor:pointer;min-height:28px}
       <div class="seg" style="margin-top:12px"><button class="btn" id="bmic">Microfone do celular</button><button class="btn" id="mus" aria-pressed="false">Música simulada</button><button class="btn" id="tap">Bater</button></div>
       <p class="note" id="micTxt"></p>
       <label class="sl" style="margin-top:12px">BPM da música simulada<output id="o_bpm"></output><input type="range" id="bpm" min="70" max="180" value="128"></label>
-      <label class="sl">Sensibilidade do microfone<output id="o_sens"></output><input type="range" id="sens" min="1" max="2" step="1" value="2"></label>
+      <label class="sl">Sensibilidade do grave<output id="o_sens"></output><input type="range" id="sens" min="1" max="2" step="1" value="2"></label>
     </section>
     <section class="card"><h2>Cores AJK</h2><div class="sw" id="sw"></div><div class="seg" style="margin-top:10px"><button class="btn" id="btodas">Ligar todas as cores</button></div>
       <p class="note">As cores ligadas entram nos efeitos, na ordem. Nos "alternados" as duas primeiras ligadas se revezam.</p></section>
@@ -146,6 +148,8 @@ details summary{cursor:pointer;min-height:28px}
   <details class="card" style="margin-top:16px"><summary><b>Registro Bluetooth</b> (para mandar ao Claude se algo der errado)</summary>
     <div class="seg" style="margin:10px 0"><button class="btn" id="cplog">Copiar registro</button></div><pre id="log"></pre></details>
   <details class="card" style="margin-top:12px"><summary><b>Histórico</b></summary><ul>
+    <li><b>09/12/2026 · v1.8</b> — Microfone do celular só com o grave (40–110 Hz) e ignorando a voz.</li>
+    <li><b>09/12/2026 · v1.7</b> — Piscar mais lento (velocidade padrão 3, vai até bem lento) e efeitos Na batida: pelo microfone do celular ou pelo microfone da central, com a cor do degradê mudando.</li>
     <li><b>09/12/2026 · v1.6</b> — Teste para achar o comando de farol separado (para os efeitos em sequência).</li>
     <li><b>09/12/2026 · v1.5</b> — Botões claros para os dois microfones: do celular (liga/desliga) e da central (0 = desligado).</li>
     <li><b>09/12/2026 · v1.4</b> — Resposta da central em 0 (treme menos) e botão para escolher, nos Efeitos de fábrica, o código que deixa a luz firme.</li>
@@ -160,7 +164,7 @@ details summary{cursor:pointer;min-height:28px}
 
 <script>
 {
-const VERSAO='v1.6';
+const VERSAO='v1.8';
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSAO;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -171,7 +175,7 @@ const esc=(c,k)=>c.map(v=>Math.round(v*k));
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
-const S={aba:'site',fx:'degrade',tr:14,m13:1,m14:1,mc:12,modo:'auto',cores:[1,1,1,1,1,1,1,1],vel:5,dur:120,bri:100,bpm:128,sens:2,mus:false,rnd:false,rint:8,fixa:'#ff0000',cod:0,p1:0,p2:1};
+const S={aba:'site',fx:'degrade',tr:14,m13:1,m14:1,m17:1,mc:12,senc:25,modo:'auto',cores:[1,1,1,1,1,1,1,1],vel:3,dur:120,bri:100,bpm:128,sens:2,mus:false,rnd:false,rint:8,fixa:'#ff0000',cod:0,p1:0,p2:1};
 const KEY='strobo-str04-v2';
 let mem=Array(7).fill(null),nomes={},rec=false;
 try{const m=JSON.parse(localStorage.getItem(KEY+'-mem')||'null');if(Array.isArray(m)&&m.length===7)mem=m}catch(e){}
@@ -182,12 +186,15 @@ function save(){try{localStorage.setItem(KEY+'-st',JSON.stringify({t:Date.now(),
 /* ---------- efeitos: cada passo = [cor ou null, tempo em ms] ---------- */
 const cs=()=>{const a=CORES.filter((c,i)=>S.cores[i]).map(c=>hex2(c[1]));return a.length?a:[[255,255,255]]};
 const D=()=>S.dur;                       // tempo aceso do flash
-const G=ms=>ms*5/S.vel;                  // pausa, escalada pela velocidade
+const G=ms=>ms*Math.pow(5/S.vel,1.3);                  // pausa, escalada pela velocidade
 const AB=()=>{const a=cs();return [a[0],a[1]||(a[0].join()==='255,255,255'?[255,0,0]:[255,255,255])]};
 function mistura(t){const a=cs();if(a.length<2)return a[0];const n=a.length,x=((t%n)+n)%n,i=Math.floor(x),f=x-i,p=a[i],q=a[(i+1)%n];const e=f*f*(3-2*f);return p.map((v,k)=>Math.round(v+(q[k]-v)*e))}
 function* flashes(c,n,gap){for(let k=0;k<n;k++){yield [c,D()];yield [null,G(gap)]}}
 function* fade(a,b,passos,ms){for(let k=0;k<=passos;k++){const t=k/passos;yield [a.map((v,i)=>Math.round(v+(b[i]-v)*t)),G(ms)]}}
 const FX=[
+ // ---- na batida ----
+ ['B','batCel','Batida pelo celular','microfone do iPhone: cada batida uma piscada, cor desliza',function*(){for(;;)yield [null,100]}],
+ ['B','batCentral','Batida pela central','microfone da central pisca no som; o site desliza a cor',function*(){let t=0;for(;;){yield [mistura(t),G(220)];t+=0.6/S.tr}}],
  // ---- transição ----
  ['T','degrade','Pisca degradê','pisca e passa pelas cores escolhidas aos poucos',function*(){let t=0;for(;;){yield [mistura(t),D()];yield [null,G(240)];t+=1/S.tr}}],
  ['T','degradeArco','Pisca arco-íris suave','pisca e gira o arco-íris devagar',function*(){let h=0;for(;;){yield [hue(h),D()];yield [null,G(240)];h+=360/(S.tr*4)}}],
@@ -238,6 +245,7 @@ const FX=[
 ];
 const FXK=Object.fromEntries(FX.map(f=>[f[1],f]));
 if(!FXK[S.fx])S.fx='degrade';if(!S.tr)S.tr=14;
+if(!S.m17){S.m17=1;S.vel=3;if(!S.senc)S.senc=25}
 if(!S.m14){S.m14=1;S.p1=0;S.mc=12}
 if(!S.m13){S.m13=1;S.dur=120;S.bri=100;S.cores=[1,1,1,1,1,1,1,1];S.rnd=false}
 
@@ -297,11 +305,11 @@ function paint(c){const b=S.bri/100,cc=c&&c.map(v=>Math.round(v*b)),k=cc?cc.join
 
 /* ---------- motor: cada passo espera o strobo confirmar ---------- */
 let dbg=0;async function mostra(c,ms){paint(c);const k=c?c.join():'0,0,0';const t0=performance.now();
-  if(k!==B.last){B.last=k;if(B.ok){const f=frame1(S.mc,c||[0,0,0]);await wr(B.c1,f,dbg>0?'FFF1':'');if(dbg>0)dbg--}else await sleep(45)}
+  if(k!==B.last){B.last=k;if(B.ok){const f=frame1(S.mc,c||[0,0,0],S.fx==='batCentral'&&S.modo==='auto'?S.senc:null);await wr(B.c1,f,dbg>0?'FFF1':'');if(dbg>0)dbg--}else await sleep(45)}
   const resto=ms-(performance.now()-t0);if(resto>0)await sleep(resto)}
 let it=null,itK='',beatPend=0,lastBeat=-1e4,nextBeat=performance.now(),beatN=0,testando=false,ai=0;
 function beat(){beatPend=1;lastBeat=performance.now();beatN++}
-let at=0;function corAudio(){const f=S.fx;if(f==='degradeArco')return hue((at+=360/(S.tr*4)));if(FXK[f][0]==='T'){at+=1/S.tr;return mistura(at)}if(f==='arco'||f==='respira')return hue((ai++)*40);if(f==='disco')return pick(cs());if(f==='sirene')return ai++%2?[0,0,255]:[255,0,0];if(f==='relampago')return [255,255,255];
+let at=0;function corAudio(){const f=S.fx;if(f==='batCel'){at+=1/S.tr;return mistura(at)}if(f==='degradeArco')return hue((at+=360/(S.tr*4)));if(FXK[f][0]==='T'){at+=1/S.tr;return mistura(at)}if(f==='arco'||f==='respira')return hue((ai++)*40);if(f==='disco')return pick(cs());if(f==='sirene')return ai++%2?[0,0,255]:[255,0,0];if(f==='relampago')return [255,255,255];
   if(/alt|safety/.test(f)){const [a,b]=AB();return ai++%2?b:a}const a=cs();return a[ai++%a.length]}
 async function motor(){for(;;){
   try{
@@ -314,12 +322,15 @@ async function motor(){for(;;){
 
 /* ---------- microfone e batida ---------- */
 let mic=null;
-function micTick(now){const {an,buf,ac}=mic;an.getByteFrequencyData(buf);const n=Math.max(2,Math.round(150/(ac.sampleRate/an.fftSize)));let s=0;for(let i=1;i<=n;i++)s+=buf[i];
-  const lv=s/n/255;mic.avg=mic.avg*.96+lv*.04;const th=S.sens==2?1.25:1.55;if(lv>.12&&lv>mic.avg*th&&now-mic.last>140){mic.last=now;beat()}}
+function micTick(now){const {an,buf,ac}=mic;an.getByteFrequencyData(buf);const bin=ac.sampleRate/an.fftSize;
+  const med=(f0,f1)=>{const a=Math.max(1,Math.round(f0/bin)),b=Math.max(a,Math.round(f1/bin));let s=0;for(let i=a;i<=b;i++)s+=buf[i];return s/(b-a+1)/255};
+  const g=med(40,110),v=med(300,2500);mic.avg=mic.avg*.97+g*.03;const th=S.sens==2?1.3:1.6;
+  const sobe=g-(mic.ant||0);mic.ant=g;mic.nv=g;
+  if(g>.2&&g>mic.avg*th&&sobe>.035&&g>v*1.35&&now-mic.last>180){mic.last=now;beat()}}
 async function ligarMic(){if(mic){mic.st.getTracks().forEach(t=>t.stop());mic.ac.close();mic=null;$('micTxt').textContent='Microfone desligado.';render();return}
   try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    const ac=new (window.AudioContext||window.webkitAudioContext)();const an=ac.createAnalyser();an.fftSize=1024;ac.createMediaStreamSource(st).connect(an);
-    mic={st,ac,an,buf:new Uint8Array(an.frequencyBinCount),avg:0,last:0};S.mus=false;S.modo='audio';$('micTxt').textContent='Microfone ligado: cada batida do grave = uma piscada de cor nova.';render()}
+    const ac=new (window.AudioContext||window.webkitAudioContext)();const an=ac.createAnalyser();an.fftSize=4096;an.smoothingTimeConstant=.2;ac.createMediaStreamSource(st).connect(an);
+    mic={st,ac,an,buf:new Uint8Array(an.frequencyBinCount),avg:0,last:0};S.mus=false;S.modo='audio';$('micTxt').textContent='Microfone ligado com filtro só de GRAVE (40–110 Hz): voz não faz piscar.';render()}
   catch(e){$('micTxt').textContent='O navegador não liberou o microfone ('+errTxt(e)+'). Use Música simulada ou Bater.'}}
 let rndT=performance.now(),varT=0,lastCmd=0;
 function pickRandom(){S.fx=pick(FX.filter(f=>f[1]!==S.fx&&f[1]!=='direto'))[1];const idx=[0,1,2,3,4,5,6,7].sort(()=>Math.random()-.5).slice(0,2+Math.floor(Math.random()*3));S.cores=CORES.map((c,i)=>idx.includes(i)?1:0);render()}
@@ -348,19 +359,19 @@ async function teste(){if(!B.ok){status('Conecte o strobo antes do teste','wait'
 
 /* ---------- tela ---------- */
 const h2x=n=>n.toString(16).toUpperCase().padStart(2,'0');
-function outs(){$('o_p1b').textContent=S.p1==0?'desligado':S.p1+(S.p1==25?' (como o app)':'');$('o_tr').textContent=S.tr+' piscadas por cor';$('o_vel').textContent=S.vel+(S.vel==5?' (normal)':'');$('o_dur').textContent=S.dur+' ms';$('o_bri').textContent=$('o_bri2').textContent=S.bri+'%';$('o_bpm').textContent=S.bpm+' BPM';$('o_sens').textContent=S.sens==2?'Alta':'Baixa';$('o_rint').textContent=S.rint+' s';$('o_p1').textContent=S.p1;$('o_p2').textContent=S.p2}
+function outs(){$('o_p1b').textContent=S.p1==0?'desligado':S.p1+(S.p1==25?' (como o app)':'');$('o_tr').textContent=S.tr+' piscadas por cor';$('o_vel').textContent=S.vel+(S.vel<=2?' (bem lento)':S.vel==5?' (normal)':S.vel>=8?' (rápido)':'');$('o_senc').textContent=S.senc;$('o_dur').textContent=S.dur+' ms';$('o_bri').textContent=$('o_bri2').textContent=S.bri+'%';$('o_bpm').textContent=S.bpm+' BPM';$('o_sens').textContent=S.sens==2?'Alta':'Baixa';$('o_rint').textContent=S.rint+' s';$('o_p1').textContent=S.p1;$('o_p2').textContent=S.p2}
 const fxBtn=f=>`<button class="btn" data-fx="${f[1]}" aria-pressed="${S.fx===f[1]}">${f[2]}<small>${f[3]}</small></button>`;
 function render(){
   $('tabs').innerHTML=[['site','Efeitos'],['fixa','Cor fixa'],['fab','Efeitos de fábrica']].map(([k,t])=>`<button class="btn" data-aba="${k}" aria-pressed="${S.aba===k}">${t}</button>`).join('');
   $('t_site').hidden=S.aba!=='site';$('t_fixa').hidden=S.aba!=='fixa';$('t_fab').hidden=S.aba!=='fab';
-  $('fxT').innerHTML=FX.filter(f=>f[0]==='T').map(fxBtn).join('');$('fxX').innerHTML=FX.filter(f=>f[0]==='X').map(fxBtn).join('');$('fxA').innerHTML=FX.filter(f=>f[0]==='A').map(fxBtn).join('');$('fxN').innerHTML=FX.filter(f=>f[0]==='N').map(fxBtn).join('');
+  $('fxB').innerHTML=FX.filter(f=>f[0]==='B').map(fxBtn).join('');$('fxT').innerHTML=FX.filter(f=>f[0]==='T').map(fxBtn).join('');$('fxX').innerHTML=FX.filter(f=>f[0]==='X').map(fxBtn).join('');$('fxA').innerHTML=FX.filter(f=>f[0]==='A').map(fxBtn).join('');$('fxN').innerHTML=FX.filter(f=>f[0]==='N').map(fxBtn).join('');
   $('modo').innerHTML=[['auto','Auto'],['audio','Áudio (na batida)']].map(([k,t])=>`<button class="btn" data-m="${k}" aria-pressed="${S.modo===k}">${t}</button>`).join('');
   $('modoTxt').textContent=S.modo==='auto'?'O efeito roda sozinho na velocidade escolhida.':'Cada batida = uma piscada de cor nova, no estilo do efeito escolhido. A batida vem do microfone, da música simulada ou do botão Bater.';
   $('bmic').setAttribute('aria-pressed',!!mic);$('bmic').textContent=mic?'Microfone do celular: LIGADO (toque para desligar)':'Microfone do celular: desligado';
   $('sw').innerHTML=CORES.map(([n,h],i)=>`<button class="chip${i===2?' dk':''}" data-c="${i}" aria-pressed="${!!S.cores[i]}" style="background:${h}">${n}</button>`).join('');
   $('sw2').innerHTML=CORES.map(([n,h],i)=>`<button class="chip${i===2?' dk':''}" data-f="${h}" aria-pressed="${S.fixa===h}" style="background:${h}">${n}</button>`).join('');
   $('cfix').value=S.fixa;
-  for(const id of ['vel','dur','bri','bpm','sens','rint','p1','p2','tr'])$(id).value=S[id];$('p1b').value=Math.min(60,S.p1);$('bri2').value=S.bri;
+  for(const id of ['vel','dur','bri','bpm','sens','rint','p1','p2','tr','senc'])$(id).value=S[id];$('p1b').value=Math.min(60,S.p1);$('bri2').value=S.bri;
   outs();$('rnd').setAttribute('aria-pressed',S.rnd);$('mus').setAttribute('aria-pressed',S.mus);$('ccod').textContent=h2x(S.cod);$('cusado').textContent='Código usado nos efeitos e na cor fixa: '+h2x(S.mc)+(S.mc===12?' (0C, o do app)':'');$('cvar').setAttribute('aria-pressed',!!varT);
   $('mem').innerHTML=mem.map((m,i)=>`<button class="btn${m?' has':''}" data-mem="${i}" aria-label="Memória ${i+1}">${i+1}</button>`).join('');
   const ks=Object.keys(nomes).map(Number).sort((a,b)=>a-b);
@@ -372,7 +383,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(b.id==='bcon'){B.dev&&B.dev.gatt&&B.dev.gatt.connected?B.dev.gatt.disconnect():conectar(false);return}
   if(b.id==='btodos'){conectar(true);return}
   if(d.aba){S.aba=d.aba;varT=0;B.last='';if(S.aba==='fixa')enviaFixa();if(S.aba==='fab')enviaCod()}
-  else if(d.fx){S.fx=d.fx;S.rnd=false;it=null;dbg=12;log('efeito: '+FXK[d.fx][2]+' | cores ligadas: '+CORES.filter((c,i)=>S.cores[i]).map(c=>c[0]).join(', '))}
+  else if(d.fx){S.fx=d.fx;S.rnd=false;it=null;if(d.fx==='batCel'){S.modo='audio';if(!mic)ligarMic()}if(d.fx==='batCentral'){S.modo='auto';B.last=''}dbg=12;log('efeito: '+FXK[d.fx][2]+' | cores ligadas: '+CORES.filter((c,i)=>S.cores[i]).map(c=>c[0]).join(', '))}
   else if(d.m){S.modo=d.m}
   else if(d.c){const i=+d.c;S.cores[i]=S.cores[i]?0:1;if(!S.cores.some(Boolean))S.cores[i]=1}
   else if(d.f){S.fixa=d.f;enviaFixa()}
@@ -399,7 +410,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.id==='cpnomes'){copiar(Object.keys(nomes).map(Number).sort((a,b)=>a-b).map(k=>h2x(k)+' — '+nomes[k]).join('\n'),b);return}
   else return;
   render();save()});
-for(const id of ['vel','dur','bpm','sens','rint','tr'])$(id).addEventListener('input',e=>{S[id]=+e.target.value;outs();save()});
+for(const id of ['vel','dur','bpm','sens','rint','tr','senc'])$(id).addEventListener('input',e=>{S[id]=+e.target.value;outs();save()});
 for(const id of ['bri','bri2'])$(id).addEventListener('input',e=>{S.bri=+e.target.value;$('bri').value=$('bri2').value=S.bri;outs();telaK='';applyBri();save()});
 for(const id of ['p1','p2']){$(id).addEventListener('input',e=>{S[id]=+e.target.value;outs()});$(id).addEventListener('change',()=>{enviaCod();save()})}
 $('cfix').addEventListener('input',e=>{S.fixa=e.target.value;enviaFixa();render();save()});
