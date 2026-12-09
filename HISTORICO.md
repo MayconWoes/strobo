@@ -39,3 +39,7 @@
 
 ## 09/12/2026 — v0.4
 - No Bluefy a conexão deu 'Não conectou: undefined' (erro sem mensagem). Trocados os UUIDs para o formato completo de 128 bits (serviço 0x0427 e FFF1/FFF2/FFF3), erro mostrado por inteiro (nome + mensagem) e registro de cada etapa da conexão.
+
+## 09/12/2026 — v0.5
+- 1º teste real no Bluefy (v0.4): conectou, login OK (0C 01), 07 09 → `09 20 10 08 00 00 08 10`, 07 07 → `07 0C 32 00 00 00 00 FF ...` (azul), todos os quadros FFF1 aceitos sem erro, mas os faróis NÃO acenderam (nem cor fixa).
+- Diferença achada: o app original manda sempre `19 01` nos bytes 2–3; o site copiava `32 00` da central. v0.5 usa 19 01 (ou o Ajuste 1/2 do explorador), manda a cor fixa logo após o login e tem botões Ligar (07 0C) / Desligar (07 00).

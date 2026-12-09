@@ -112,6 +112,7 @@ details summary{cursor:pointer;min-height:28px}
 
   <div id="t_fixa" class="grid" hidden>
     <section class="card"><h2>Cor fixa</h2><div class="sw" id="sw2"></div>
+      <div class="seg" style="margin-top:12px"><button class="btn" id="bliga">Ligar strobo</button><button class="btn" id="bdesl">Desligar strobo</button></div>
       <p class="note">Ou escolha qualquer cor:</p><input type="color" id="cfix" value="#ff0000" aria-label="Escolher cor">
     </section>
     <section class="card"><h2>Brilho</h2><label class="sl">Brilho do strobo<output id="o_bri2"></output><input type="range" id="bri2" min="0" max="100" step="5" value="100"></label></section>
@@ -121,8 +122,8 @@ details summary{cursor:pointer;min-height:28px}
     <section class="card"><h2>Explorador de efeitos de fábrica</h2>
       <div class="code"><button class="btn" id="cmenos" aria-label="Código anterior">◀</button><b id="ccod">00</b><button class="btn" id="cmais" aria-label="Próximo código">▶</button><button class="btn" id="cenv">Enviar</button></div>
       <div class="seg"><button class="btn" id="cvar" aria-pressed="false">Testar um por um (5 s cada)</button></div>
-      <label class="sl" style="margin-top:14px">Ajuste 1 (byte 2, talvez velocidade)<output id="o_p1"></output><input type="range" id="p1" min="0" max="255" value="25"></label>
-      <label class="sl">Ajuste 2 (byte 3)<output id="o_p2"></output><input type="range" id="p2" min="0" max="3" value="1"></label>
+      <label class="sl" style="margin-top:14px">Ajuste 1 (byte 2; o app original usa 25) — vale para o site todo<output id="o_p1"></output><input type="range" id="p1" min="0" max="255" value="25"></label>
+      <label class="sl">Ajuste 2 (byte 3; o app original usa 1)<output id="o_p2"></output><input type="range" id="p2" min="0" max="3" value="1"></label>
       <p class="note">Olhe o strobo e dê um nome ao que ele está fazendo neste código. A cor usada é a da aba Cor fixa.</p>
       <input type="text" id="cnome" placeholder="Ex.: estrobo rápido, corrida, nada" aria-label="Nome do efeito deste código">
     </section>
@@ -135,6 +136,7 @@ details summary{cursor:pointer;min-height:28px}
   <details class="card" style="margin-top:16px"><summary><b>Registro Bluetooth</b> (para mandar ao Claude se algo der errado)</summary>
     <div class="seg" style="margin:10px 0"><button class="btn" id="cplog">Copiar registro</button></div><pre id="log"></pre></details>
   <details class="card" style="margin-top:12px"><summary><b>Histórico</b></summary><ul>
+    <li><b>09/12/2026 · v0.5</b> — Comando de cor igual ao do app original (bytes 19 01), liga o strobo ao conectar, botões Ligar/Desligar.</li>
     <li><b>09/12/2026 · v0.4</b> — Conexão compatível com o Bluefy (códigos Bluetooth no formato completo) e erro explicado na tela.</li>
     <li><b>09/12/2026 · v0.3</b> — Site próprio: mayconwoes.github.io/strobo (sem login), fora do site da Woestehoff.</li>
     <li><b>09/12/2026 · v0.2</b> — Conecta no strobo de verdade (Bluetooth, senha 1234 automática). Cor fixa, brilho, efeitos do site mandados ao vivo (flash colorido, rítmico, arco-íris pisca, duas cores), microfone, explorador de efeitos de fábrica, registro Bluetooth.</li>
@@ -143,7 +145,7 @@ details summary{cursor:pointer;min-height:28px}
 
 <script>
 {
-const VERSAO='v0.4';
+const VERSAO='v0.5';
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSAO;
 const CORES=[['Vermelho','#ff0000'],['Verde','#00ff00'],['Azul','#0000ff'],['Branco','#ffffff'],['Ciano','#00ffff'],['Rosa','#ff00ff'],['Amarelo','#ffff00'],['Laranja','#ff6200']];
@@ -166,14 +168,14 @@ const hx=a=>[...a].map(v=>v.toString(16).padStart(2,'0')).join(' ');
 function log(t){const d=new Date();B.logs.push(d.toTimeString().slice(0,8)+'.'+String(d.getMilliseconds()).padStart(3,'0')+' '+t);if(B.logs.length>300)B.logs.shift();$('log').textContent=B.logs.slice(-80).join('\n')}
 function status(t,c){$('st').textContent=t;$('dot').className='dot'+(c?' '+c:'')}
 function q3(arr){const a=new Uint8Array(9);a.set(arr);B.q3.push(a);pump()}
-function frame1(mode,rgb,p1,p2){const t=(B.cfg?[...B.cfg]:[7,0x0c,0x19,0x01,0,0,0,0,0,0xff,0,0,0,0,0xff]);t[0]=7;t[1]=mode;if(p1!=null)t[2]=p1;if(p2!=null)t[3]=p2;t[5]=rgb[0];t[6]=rgb[1];t[7]=rgb[2];return new Uint8Array(t)}
+function frame1(mode,rgb,p1,p2){const t=(B.cfg?[...B.cfg]:[7,0x0c,0x19,0x01,0,0,0,0,0,0xff,0,0,0,0,0xff]);t[0]=7;t[1]=mode;t[2]=p1!=null?p1:S.p1;t[3]=p2!=null?p2:S.p2;t[5]=rgb[0];t[6]=rgb[1];t[7]=rgb[2];return new Uint8Array(t)}
 function send1(u8){if(!B.ok)return;B.pend1=u8;pump()}
 async function pump(){if(B.busy||!B.dev)return;B.busy=true;
   try{while(B.q3.length||B.pend1){let ch,d,n;if(B.q3.length){ch=B.c3;d=B.q3.shift();n='FFF3'}else{ch=B.c1;d=B.pend1;B.pend1=null;n='FFF1'}
     if(!ch)break;await (ch.writeValueWithResponse?ch.writeValueWithResponse(d):ch.writeValue(d));if(n==='FFF3'||$('log').offsetParent)log('→ '+n+' '+hx(d))}}
   catch(e){log('ERRO ao enviar: '+e.message)}finally{B.busy=false;if(B.q3.length||B.pend1)setTimeout(pump,30)}}
 function onNotify(ev){const v=ev.target.value,b=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);log('← '+hx(b));
-  if(b[0]===0x0c){if(b[1]===1){B.ok=true;status('Conectado: '+(B.dev.name||'strobo'),'on');q3([7,0x0d]);q3([7,0x09]);q3([7,0x07]);applyBri()}else{B.recusou=true;status('A central recusou a senha 1234','wait')}}
+  if(b[0]===0x0c){if(b[1]===1){B.ok=true;status('Conectado: '+(B.dev.name||'strobo'),'on');q3([7,0x0d]);q3([7,0x09]);q3([7,0x07]);applyBri();setTimeout(()=>{B.last='';send1(frame1(0x0c,hex2(S.fixa)))},600)}else{B.recusou=true;status('A central recusou a senha 1234','wait')}}
   else if(b[0]===0x07&&b.length>=15)B.cfg=[...b.slice(0,15)];
   else if(b[0]===0x09&&b[1]<=100){}}
 async function conectar(todos){
@@ -281,6 +283,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.id==='rec'){rec=!rec;b.setAttribute('aria-pressed',rec);$('memTxt').textContent=rec?'Escolha o número da memória para gravar.':'Toque em REC e depois num número para gravar. Toque no número para usar.';return}
   else if(b.id==='cmenos'||b.id==='cmais'){S.cod=(S.cod+(b.id==='cmais'?1:63))&0x3f;enviaCod()}
   else if(b.id==='cenv'){enviaCod()}
+  else if(b.id==='bliga'){B.last='';send1(frame1(0x0c,hex2(S.fixa)));return}
+  else if(b.id==='bdesl'){B.last='';send1(frame1(0x00,hex2(S.fixa)));return}
   else if(b.id==='cvar'){varT=varT?0:performance.now();if(varT)enviaCod()}
   else if(b.id==='cplog'){copiar(B.logs.join('\n'),b);return}
   else if(b.id==='cpnomes'){copiar(Object.keys(nomes).map(Number).sort((a,b)=>a-b).map(k=>h2x(k)+' — '+nomes[k]).join('\n'),b);return}
