@@ -71,3 +71,12 @@
 - Criados: arco-íris pisca, batida dupla, tri-cor, metralhadora, disco, relâmpago, sirene, respiração arco-íris, pulso, escada de cores.
 - v1.1 Grupo "Pisca com transição" (cor muda aos poucos, mistura suave entre as cores ligadas): pisca degradê, pisca arco-íris suave, rápido degradê, duplo degradê, rajada degradê, brilho + pisca, onda. Ajuste "Suavidade da transição" (piscadas por cor, 3–40). Modo Áudio: cada batida = uma piscada no estilo do efeito (nos de transição a cor também desliza).
 - Testado no PC com strobo simulado: todos os 29 efeitos rodam sem erro e mandam os quadros na ordem; áudio com 4 batidas = 4 piscadas de cores diferentes.
+
+## 09/12/2026 — v1.2
+- +14 efeitos (grupo "Mais efeitos"): degradê com apagão, pisca crescente, cometa, strobo pesado, rajada tripla, explosão, batimento, oceano, pôr do sol, Brasil, fogo, neon, polícia EUA, festa. Temáticos usam cores próprias (ignoram as cores ligadas). Total 43 efeitos.
+
+## 09/12/2026 — v1.3
+- Teste real da v1.1/v1.2: "só pisca vermelho no piscar colorido", quer brilho máximo, e o pisca fica "flicando, estranho".
+- Suspeitas: flash de 40 ms + latência BLE irregular (60–90 ms) → luz não chega a acender inteira; byte 2 (19 = 25) pode ser suavização da central; estado salvo (3 h) podia estar só com vermelho ligado.
+- Feito: flash padrão 120 ms (faixa 40–400); motor desconta o tempo da escrita BLE da pausa (ritmo regular); brilho `02 XX` enviado ao conectar (100%); migração única do estado salvo (todas as cores, 120 ms, brilho 100, random off); botão "Ligar todas as cores"; ajuste "Resposta da central" (byte 2, 0–60, app = 25) para testar flash mais seco; sinal de vida só quando parado; registro mostra os 12 primeiros quadros de cada efeito escolhido + cores ligadas.
+- Pedido pendente: sequência (cada farol acende numa hora) → precisa de comando de farol separado; procurar nos efeitos de fábrica (explorador) ou em novo log do Android.

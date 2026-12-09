@@ -87,10 +87,12 @@ details summary{cursor:pointer;min-height:28px}
       <p class="grp">Pisca com transição (a cor muda aos poucos)</p><div class="fx" id="fxT"></div>
       <p class="grp">Estilo AJK (tabela do Rítmico 3.0)</p><div class="fx" id="fxA"></div>
       <p class="grp">Criados para você</p><div class="fx" id="fxN"></div>
+      <p class="grp">Mais efeitos (temas, pesados e calmos)</p><div class="fx" id="fxX"></div>
       <p class="note">Todos os faróis fazem o mesmo efeito juntos. Efeitos de farol separado (VU, scan, sequencial) dependem de achar o comando na aba Efeitos de fábrica.</p></section>
     <section class="card"><h2>Ajustes</h2>
       <label class="sl">Velocidade<output id="o_vel"></output><input type="range" id="vel" min="1" max="10" value="5"></label>
-      <label class="sl">Duração do flash<output id="o_dur"></output><input type="range" id="dur" min="20" max="300" step="10" value="40"></label>
+      <label class="sl">Duração do flash<output id="o_dur"></output><input type="range" id="dur" min="40" max="400" step="10" value="120"></label>
+      <label class="sl">Resposta da central (menor = flash mais seco)<output id="o_p1b"></output><input type="range" id="p1b" min="0" max="60" value="25"></label>
       <label class="sl">Suavidade da transição<output id="o_tr"></output><input type="range" id="tr" min="3" max="40" value="14"></label>
       <label class="sl">Brilho<output id="o_bri"></output><input type="range" id="bri" min="0" max="100" step="5" value="100"></label>
     </section>
@@ -102,7 +104,8 @@ details summary{cursor:pointer;min-height:28px}
       <label class="sl" style="margin-top:12px">BPM da música simulada<output id="o_bpm"></output><input type="range" id="bpm" min="70" max="180" value="128"></label>
       <label class="sl">Sensibilidade do microfone<output id="o_sens"></output><input type="range" id="sens" min="1" max="2" step="1" value="2"></label>
     </section>
-    <section class="card"><h2>Cores AJK</h2><div class="sw" id="sw"></div><p class="note">As cores ligadas entram nos efeitos, na ordem. Nos "alternados" as duas primeiras ligadas se revezam.</p></section>
+    <section class="card"><h2>Cores AJK</h2><div class="sw" id="sw"></div><div class="seg" style="margin-top:10px"><button class="btn" id="btodas">Ligar todas as cores</button></div>
+      <p class="note">As cores ligadas entram nos efeitos, na ordem. Nos "alternados" as duas primeiras ligadas se revezam.</p></section>
     <section class="card"><h2>Random</h2>
       <div class="seg"><button class="btn" id="rnd" aria-pressed="false">Sorteio de efeitos e cores</button></div>
       <label class="sl" style="margin-top:12px">Trocar a cada<output id="o_rint"></output><input type="range" id="rint" min="3" max="30" value="8"></label>
@@ -141,6 +144,8 @@ details summary{cursor:pointer;min-height:28px}
   <details class="card" style="margin-top:16px"><summary><b>Registro Bluetooth</b> (para mandar ao Claude se algo der errado)</summary>
     <div class="seg" style="margin:10px 0"><button class="btn" id="cplog">Copiar registro</button></div><pre id="log"></pre></details>
   <details class="card" style="margin-top:12px"><summary><b>Histórico</b></summary><ul>
+    <li><b>09/12/2026 · v1.3</b> — Pisca mais natural: flash padrão 120 ms, ritmo compensando o tempo do Bluetooth, brilho 100% ao conectar, todas as cores ligadas, ajuste "Resposta da central".</li>
+    <li><b>09/12/2026 · v1.2</b> — Mais 14 efeitos: degradê com apagão, pisca crescente, cometa, strobo pesado, rajada tripla, explosão, batimento, oceano, pôr do sol, Brasil, fogo, neon, polícia EUA e festa.</li>
     <li><b>09/12/2026 · v1.1</b> — Grupo novo "Pisca com transição": 7 efeitos que piscam com a cor mudando aos poucos + ajuste de suavidade.</li>
     <li><b>09/12/2026 · v1.0</b> — Motor novo: cada piscada sempre chega ao strobo (antes o "apagar" passava na frente da cor). 12 efeitos da tabela AJK Rítmico 3.0 + 10 criados, todos trocando de cor. Modo Áudio: cada batida = uma piscada de cor nova.</li>
     <li><b>09/12/2026 · v0.9</b> — Achado o comando que acorda os faróis (01 02): faróis acendem pelo site.</li>
@@ -150,7 +155,7 @@ details summary{cursor:pointer;min-height:28px}
 
 <script>
 {
-const VERSAO='v1.1';
+const VERSAO='v1.3';
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSAO;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -161,7 +166,7 @@ const esc=(c,k)=>c.map(v=>Math.round(v*k));
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
-const S={aba:'site',fx:'degrade',tr:14,modo:'auto',cores:[1,1,1,1,1,1,1,1],vel:5,dur:40,bri:100,bpm:128,sens:2,mus:false,rnd:false,rint:8,fixa:'#ff0000',cod:0,p1:25,p2:1};
+const S={aba:'site',fx:'degrade',tr:14,m13:1,modo:'auto',cores:[1,1,1,1,1,1,1,1],vel:5,dur:120,bri:100,bpm:128,sens:2,mus:false,rnd:false,rint:8,fixa:'#ff0000',cod:0,p1:25,p2:1};
 const KEY='strobo-str04-v2';
 let mem=Array(7).fill(null),nomes={},rec=false;
 try{const m=JSON.parse(localStorage.getItem(KEY+'-mem')||'null');if(Array.isArray(m)&&m.length===7)mem=m}catch(e){}
@@ -186,6 +191,21 @@ const FX=[
  ['T','degradeRajada','Rajada degradê','rajadas de 4, cor desliza',function*(){let t=0;for(;;){for(let k=0;k<4;k++){yield [mistura(t),D()];yield [null,G(60)];t+=1/(S.tr*2)}yield [null,G(450)]}}],
  ['T','brilhoPisca','Brilho + pisca','fundo aceso mudando de cor e flashes fortes',function*(){let t=0;for(;;){const c=mistura(t);yield [c,D()];yield [esc(c,.18),G(280)];t+=1/S.tr}}],
  ['T','ondaPisca','Onda','acelera e desacelera com a cor deslizando',function*(){let t=0;for(;;){for(const g of [420,300,200,130,90,60,90,130,200,300]){yield [mistura(t),D()];yield [null,G(g)];t+=1/S.tr}}}],
+ // ---- mais ----
+ ['X','degApagao','Degradê com apagão','pisca deslizando a cor e dá um apagão a cada 8',function*(){let t=0;for(;;){for(let k=0;k<8;k++){yield [mistura(t),D()];yield [null,G(150)];t+=1/S.tr}yield [null,G(900)]}}],
+ ['X','crescente','Pisca crescente','cada rajada vai ficando mais forte',function*(){let t=0;for(;;){for(const k of [.15,.3,.5,.75,1]){yield [esc(mistura(t),k),D()+20];yield [null,G(120)]}yield [null,G(500)];t+=2/S.tr}}],
+ ['X','cometa','Cometa','flash forte com rastro que some, cor desliza',function*(){let t=0;for(;;){const c=mistura(t);yield [c,D()];for(const k of [.5,.28,.12]){yield [esc(c,k),G(60)]}yield [null,G(300)];t+=1/S.tr}}],
+ ['X','pesado','Strobo pesado','branco forte intercalado com cor',function*(){let i=0;for(;;){const a=cs();for(let k=0;k<6;k++){yield [[255,255,255],D()];yield [null,G(45)]}yield [a[i++%a.length],D()*3];yield [null,G(160)]}}],
+ ['X','tripla','Rajada tripla','3 rajadas de 3, cada uma de uma cor',function*(){let i=0;for(;;){const a=cs();for(let r=0;r<3;r++){const c=a[i++%a.length];yield* flashes(c,3,55);yield [null,G(150)]}yield [null,G(600)]}}],
+ ['X','explosao','Explosão','acelera até estourar e apaga',function*(){let i=0;for(;;){const a=cs();for(const g of [380,260,170,110,70,45,45,45,45]){yield [a[i++%a.length],D()];yield [null,G(g)]}yield [[255,255,255],D()*4];yield* fade([255,255,255],[0,0,0],5,60);yield [null,G(900)]}}],
+ ['X','batimento','Batimento','pulsa como coração (tum-tum)',function*(){let i=0;for(;;){const a=cs(),c=a[i++%a.length];yield [c,D()+40];yield [esc(c,.2),G(110)];yield [c,D()+40];yield* fade(esc(c,.5),[0,0,0],4,70);yield [null,G(700)]}}],
+ ['X','oceano','Oceano','azul, ciano e verde em ondas suaves',function*(){const o=[[0,40,255],[0,200,255],[0,255,140],[0,120,255]];let i=0;for(;;){yield* fade(o[i%4],o[(i+1)%4],10,90);i++}}],
+ ['X','porsol','Pôr do sol','laranja, rosa e vermelho suaves',function*(){const o=[[255,90,0],[255,20,120],[255,0,0],[255,170,0]];let i=0;for(;;){yield* fade(o[i%4],o[(i+1)%4],10,90);i++}}],
+ ['X','brasil','Brasil','verde, amarelo e azul piscando',function*(){const o=[[0,255,0],[255,230,0],[0,40,255]];let i=0;for(;;){yield* flashes(o[i++%3],3,70);yield [null,G(260)]}}],
+ ['X','fogo','Fogo','chama tremendo em vermelho e laranja',function*(){for(;;){const c=pick([[255,30,0],[255,80,0],[255,140,0],[255,0,0]]);yield [esc(c,rnd(.35,1)),G(rnd(40,140))]}}],
+ ['X','neon','Neon','rosa e ciano alternando com brilho',function*(){let i=0;for(;;){const c=i++%2?[0,255,255]:[255,0,255];yield [c,D()];yield [esc(c,.25),G(200)];yield [c,D()];yield [null,G(220)]}}],
+ ['X','policiaeua','Polícia EUA','vermelho, azul e branco rápidos',function*(){for(;;){yield* flashes([255,0,0],4,45);yield* flashes([0,0,255],4,45);yield [[255,255,255],D()];yield [null,G(200)]}}],
+ ['X','festa','Festa','padrões e cores sorteados',function*(){for(;;){const c=hue(rnd(0,360)),m=Math.floor(rnd(0,4));if(m===0)yield* flashes(c,Math.floor(rnd(2,7)),50);else if(m===1){yield* fade([0,0,0],c,5,60);yield* fade(c,[0,0,0],5,60)}else if(m===2){yield [c,D()];yield [null,G(90)];yield [hue(rnd(0,360)),D()]}else yield [c,D()*3];yield [null,G(rnd(120,500))]}}],
  // ---- AJK ----
  ['A','pisca','Pisca trocando cor','cada piscada uma cor',function*(){let i=0;for(;;){const a=cs();yield [a[i++%a.length],D()];yield [null,G(260)]}}],
  ['A','trocalenta','Troca lenta','cor acesa, troca devagar',function*(){let i=0;for(;;){const a=cs();yield [a[i++%a.length],G(1500)]}}],
@@ -213,6 +233,7 @@ const FX=[
 ];
 const FXK=Object.fromEntries(FX.map(f=>[f[1],f]));
 if(!FXK[S.fx])S.fx='degrade';if(!S.tr)S.tr=14;
+if(!S.m13){S.m13=1;S.dur=120;S.bri=100;S.cores=[1,1,1,1,1,1,1,1];S.rnd=false}
 
 /* ---------- Bluetooth ---------- */
 const U=n=>'0000'+n.toString(16).padStart(4,'0')+'-0000-1000-8000-00805f9b34fb';
@@ -223,9 +244,9 @@ const hx=a=>[...a].map(v=>v.toString(16).padStart(2,'0')).join(' ');
 function log(t){const d=new Date();B.logs.push(d.toTimeString().slice(0,8)+'.'+String(d.getMilliseconds()).padStart(3,'0')+' '+t);if(B.logs.length>400)B.logs.shift();$('log').textContent=B.logs.slice(-100).join('\n')}
 function status(t,c){$('st').textContent=t;$('dot').className='dot'+(c?' '+c:'')}
 const P9=a=>{const r=new Array(9).fill(0);a.forEach((v,i)=>r[i]=v);return r};
-let chain=Promise.resolve(),pend=0;
+let chain=Promise.resolve(),pend=0,ultEnvio=0;
 function wr(ch,arr,tag){pend++;const d=new Uint8Array(arr);
-  const p=chain.then(async()=>{if(!ch||!B.dev)return;try{await (ch.writeValueWithResponse?ch.writeValueWithResponse(d):ch.writeValue(d));if(tag)log('→ '+tag+' '+hx(d))}catch(e){log('ERRO ao enviar: '+errTxt(e))}}).finally(()=>pend--);
+  const p=chain.then(async()=>{if(!ch||!B.dev)return;ultEnvio=performance.now();try{await (ch.writeValueWithResponse?ch.writeValueWithResponse(d):ch.writeValue(d));if(tag)log('→ '+tag+' '+hx(d))}catch(e){log('ERRO ao enviar: '+errTxt(e))}}).finally(()=>pend--);
   chain=p.catch(()=>{});return p}
 const q3=(arr,tag='FFF3')=>wr(B.c3,P9(arr),tag);
 function frame1(mode,rgb,p1,p2){const t=(B.cfg?[...B.cfg]:[7,0x0c,0x19,0x01,0,0,0,0,0,0xff,0,0,0,0,0xff]);t[0]=7;t[1]=mode;t[2]=p1!=null?p1:S.p1;t[3]=p2!=null?p2:S.p2;t[5]=rgb[0];t[6]=rgb[1];t[7]=rgb[2];return [...t]}
@@ -235,8 +256,8 @@ function onNotify(ev){const v=ev.target.value,b=new Uint8Array(v.buffer,v.byteOf
   if(b[0]===0x0c){if(b[1]===1)aoEntrar();else{B.recusou=true;status('A central recusou a senha 1234','wait')}}
   else if(b[0]===0x07&&b.length>=15)B.cfg=[...b.slice(0,15)]}
 function aoEntrar(){if(B.ok)return;B.ok=true;status('Conectado: '+(B.dev.name||'strobo'),'on');
-  q3([7,0x0d]);for(let i=0;i<4;i++)q3([7,0x09],'');q3([7,0x07]);q3([0x01,0x02],'FFF3 acordar');q3([7,0x09],'');
-  B.vivo=setInterval(()=>{if(B.ok&&pend===0&&!testando)q3([7,0x09],'')},3000);B.last=''}
+  q3([7,0x0d]);for(let i=0;i<4;i++)q3([7,0x09],'');q3([7,0x07]);q3([0x01,0x02],'FFF3 acordar');q3([0x02,S.bri],'FFF3 brilho');q3([7,0x09],'');
+  B.vivo=setInterval(()=>{if(B.ok&&pend===0&&!testando&&performance.now()-ultEnvio>2500)q3([7,0x09],'')},3000);B.last=''}
 async function conectar(todos){
   if(!navigator.bluetooth){status('Este navegador não tem Bluetooth. No iPhone, abra este site no app Bluefy.','wait');return}
   try{status('Procurando o strobo…','wait');
@@ -269,9 +290,9 @@ function paint(c){const b=S.bri/100,cc=c&&c.map(v=>Math.round(v*b)),k=cc?cc.join
     o.i.forEach(e=>e.style.background=`radial-gradient(circle,#fff 0,${css(cc,1)} 65%)`);o.f.style.boxShadow=BASE+`,0 0 70px 14px ${css(cc,.55)}`}}
 
 /* ---------- motor: cada passo espera o strobo confirmar ---------- */
-async function mostra(c,ms){paint(c);const k=c?c.join():'0,0,0';
-  if(k!==B.last){B.last=k;if(B.ok)await wr(B.c1,frame1(0x0c,c||[0,0,0]),'');else await sleep(45)}
-  if(ms>0)await sleep(ms)}
+let dbg=0;async function mostra(c,ms){paint(c);const k=c?c.join():'0,0,0';const t0=performance.now();
+  if(k!==B.last){B.last=k;if(B.ok){const f=frame1(0x0c,c||[0,0,0]);await wr(B.c1,f,dbg>0?'FFF1':'');if(dbg>0)dbg--}else await sleep(45)}
+  const resto=ms-(performance.now()-t0);if(resto>0)await sleep(resto)}
 let it=null,itK='',beatPend=0,lastBeat=-1e4,nextBeat=performance.now(),beatN=0,testando=false,ai=0;
 function beat(){beatPend=1;lastBeat=performance.now();beatN++}
 let at=0;function corAudio(){const f=S.fx;if(f==='degradeArco')return hue((at+=360/(S.tr*4)));if(FXK[f][0]==='T'){at+=1/S.tr;return mistura(at)}if(f==='arco'||f==='respira')return hue((ai++)*40);if(f==='disco')return pick(cs());if(f==='sirene')return ai++%2?[0,0,255]:[255,0,0];if(f==='relampago')return [255,255,255];
@@ -316,19 +337,19 @@ async function teste(){if(!B.ok){status('Conecte o strobo antes do teste','wait'
 
 /* ---------- tela ---------- */
 const h2x=n=>n.toString(16).toUpperCase().padStart(2,'0');
-function outs(){$('o_tr').textContent=S.tr+' piscadas por cor';$('o_vel').textContent=S.vel+(S.vel==5?' (normal)':'');$('o_dur').textContent=S.dur+' ms';$('o_bri').textContent=$('o_bri2').textContent=S.bri+'%';$('o_bpm').textContent=S.bpm+' BPM';$('o_sens').textContent=S.sens==2?'Alta':'Baixa';$('o_rint').textContent=S.rint+' s';$('o_p1').textContent=S.p1;$('o_p2').textContent=S.p2}
+function outs(){$('o_p1b').textContent=S.p1+(S.p1==25?' (igual ao app)':'');$('o_tr').textContent=S.tr+' piscadas por cor';$('o_vel').textContent=S.vel+(S.vel==5?' (normal)':'');$('o_dur').textContent=S.dur+' ms';$('o_bri').textContent=$('o_bri2').textContent=S.bri+'%';$('o_bpm').textContent=S.bpm+' BPM';$('o_sens').textContent=S.sens==2?'Alta':'Baixa';$('o_rint').textContent=S.rint+' s';$('o_p1').textContent=S.p1;$('o_p2').textContent=S.p2}
 const fxBtn=f=>`<button class="btn" data-fx="${f[1]}" aria-pressed="${S.fx===f[1]}">${f[2]}<small>${f[3]}</small></button>`;
 function render(){
   $('tabs').innerHTML=[['site','Efeitos'],['fixa','Cor fixa'],['fab','Efeitos de fábrica']].map(([k,t])=>`<button class="btn" data-aba="${k}" aria-pressed="${S.aba===k}">${t}</button>`).join('');
   $('t_site').hidden=S.aba!=='site';$('t_fixa').hidden=S.aba!=='fixa';$('t_fab').hidden=S.aba!=='fab';
-  $('fxT').innerHTML=FX.filter(f=>f[0]==='T').map(fxBtn).join('');$('fxA').innerHTML=FX.filter(f=>f[0]==='A').map(fxBtn).join('');$('fxN').innerHTML=FX.filter(f=>f[0]==='N').map(fxBtn).join('');
+  $('fxT').innerHTML=FX.filter(f=>f[0]==='T').map(fxBtn).join('');$('fxX').innerHTML=FX.filter(f=>f[0]==='X').map(fxBtn).join('');$('fxA').innerHTML=FX.filter(f=>f[0]==='A').map(fxBtn).join('');$('fxN').innerHTML=FX.filter(f=>f[0]==='N').map(fxBtn).join('');
   $('modo').innerHTML=[['auto','Auto'],['audio','Áudio (na batida)']].map(([k,t])=>`<button class="btn" data-m="${k}" aria-pressed="${S.modo===k}">${t}</button>`).join('');
   $('modoTxt').textContent=S.modo==='auto'?'O efeito roda sozinho na velocidade escolhida.':'Cada batida = uma piscada de cor nova, no estilo do efeito escolhido. A batida vem do microfone, da música simulada ou do botão Bater.';
   $('bmic').setAttribute('aria-pressed',!!mic);
   $('sw').innerHTML=CORES.map(([n,h],i)=>`<button class="chip${i===2?' dk':''}" data-c="${i}" aria-pressed="${!!S.cores[i]}" style="background:${h}">${n}</button>`).join('');
   $('sw2').innerHTML=CORES.map(([n,h],i)=>`<button class="chip${i===2?' dk':''}" data-f="${h}" aria-pressed="${S.fixa===h}" style="background:${h}">${n}</button>`).join('');
   $('cfix').value=S.fixa;
-  for(const id of ['vel','dur','bri','bpm','sens','rint','p1','p2','tr'])$(id).value=S[id];$('bri2').value=S.bri;
+  for(const id of ['vel','dur','bri','bpm','sens','rint','p1','p2','tr'])$(id).value=S[id];$('p1b').value=Math.min(60,S.p1);$('bri2').value=S.bri;
   outs();$('rnd').setAttribute('aria-pressed',S.rnd);$('mus').setAttribute('aria-pressed',S.mus);$('ccod').textContent=h2x(S.cod);$('cvar').setAttribute('aria-pressed',!!varT);
   $('mem').innerHTML=mem.map((m,i)=>`<button class="btn${m?' has':''}" data-mem="${i}" aria-label="Memória ${i+1}">${i+1}</button>`).join('');
   const ks=Object.keys(nomes).map(Number).sort((a,b)=>a-b);
@@ -340,7 +361,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(b.id==='bcon'){B.dev&&B.dev.gatt&&B.dev.gatt.connected?B.dev.gatt.disconnect():conectar(false);return}
   if(b.id==='btodos'){conectar(true);return}
   if(d.aba){S.aba=d.aba;varT=0;B.last='';if(S.aba==='fixa')enviaFixa();if(S.aba==='fab')enviaCod()}
-  else if(d.fx){S.fx=d.fx;S.rnd=false;it=null}
+  else if(d.fx){S.fx=d.fx;S.rnd=false;it=null;dbg=12;log('efeito: '+FXK[d.fx][2]+' | cores ligadas: '+CORES.filter((c,i)=>S.cores[i]).map(c=>c[0]).join(', '))}
   else if(d.m){S.modo=d.m}
   else if(d.c){const i=+d.c;S.cores[i]=S.cores[i]?0:1;if(!S.cores.some(Boolean))S.cores[i]=1}
   else if(d.f){S.fixa=d.f;enviaFixa()}
@@ -348,6 +369,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
     if(rec){mem[i]=JSON.parse(JSON.stringify(Object.assign({},S,{rnd:false,aba:'site'})));rec=false;$('rec').setAttribute('aria-pressed',false);$('memTxt').textContent=`Gravado na memória ${i+1}.`}
     else if(mem[i]){Object.assign(S,JSON.parse(JSON.stringify(mem[i])));if(!FXK[S.fx])S.fx='pisca';it=null;applyBri();$('memTxt').textContent=`Memória ${i+1} carregada.`}
     else $('memTxt').textContent=`A memória ${i+1} está vazia. Toque em REC antes.`}
+  else if(b.id==='btodas'){S.cores=[1,1,1,1,1,1,1,1];it=null}
   else if(b.id==='tap'){beat();return}
   else if(b.id==='mus'){S.mus=!S.mus;nextBeat=performance.now()}
   else if(b.id==='bmic'){ligarMic();return}
@@ -368,6 +390,7 @@ for(const id of ['vel','dur','bpm','sens','rint','tr'])$(id).addEventListener('i
 for(const id of ['bri','bri2'])$(id).addEventListener('input',e=>{S.bri=+e.target.value;$('bri').value=$('bri2').value=S.bri;outs();telaK='';applyBri();save()});
 for(const id of ['p1','p2']){$(id).addEventListener('input',e=>{S[id]=+e.target.value;outs()});$(id).addEventListener('change',()=>{enviaCod();save()})}
 $('cfix').addEventListener('input',e=>{S.fixa=e.target.value;enviaFixa();render();save()});
+$('p1b').addEventListener('input',e=>{S.p1=+e.target.value;$('p1').value=S.p1;outs();B.last='';save()});
 $('cnome').addEventListener('input',e=>{const v=e.target.value.trim();if(v)nomes[S.cod]=v;else delete nomes[S.cod];save()});
 $('cnome').addEventListener('change',()=>render());
 render();requestAnimationFrame(tick);motor();
