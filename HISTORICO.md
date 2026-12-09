@@ -56,3 +56,6 @@
 - `09 02` não mudou nada: status continua `64 10 08 00 00 08 10 00`. Hipótese descartada.
 - Fatos: quadros FFF1 do site são idênticos byte a byte aos do app (log Android) e aceitos; diferença só no estado (byte 8 do status 00 × 02). Ao FECHAR o app oficial (iPhone) os faróis APAGAM; ao abrir, ele os acende → existe um comando de "acordar" que o log antigo não tem (naquele dia a central já estava em 02).
 - PRÓXIMO (outro dia, Android emprestado): gravar log HCI com o roteiro: faróis apagados → abrir app e NÃO tocar em nada por 10 s (faróis devem acender) → vermelho → esperar 5 s → fechar o app (apagam) → abrir de novo, esperar 10 s → gerar Relatório de bug. Procurar no log o que o app manda entre o login e o 1º quadro, e o que manda ao fechar.
+
+## 09/12/2026 — v0.8
+- Teste automático (aba Cor fixa): 12 candidatos, um a cada 4 s, cada um seguido de 07 09 e quadro vermelho normal. 1 FFF4←quadro vermelho · 2 FFF4←01 · 3 quadro byte0=01 · 4 byte0=03 · 5 byte0=0F · 6 byte4=02 · 7 byte8=02 · 8 FFF3 01 01 · 9 FFF3 01 02 · 10 FFF3 08 02 · 11 FFF3 07 0B · 12 FFF3 07 0A. Evitados comandos que poderiam trocar senha/config.

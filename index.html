@@ -113,6 +113,8 @@ details summary{cursor:pointer;min-height:28px}
   <div id="t_fixa" class="grid" hidden>
     <section class="card"><h2>Cor fixa</h2><div class="sw" id="sw2"></div>
       <div class="seg" style="margin-top:12px"><button class="btn" id="bliga">Ligar strobo</button><button class="btn" id="bdesl">Desligar strobo</button></div>
+      <div class="seg" style="margin-top:8px"><button class="btn big" id="bteste">Teste automático (12 tentativas)</button></div>
+      <p id="tnum" style="font:800 64px/1 'Saira Condensed',sans-serif;text-align:center;margin:12px 0 0" hidden></p>
       <div class="seg" style="margin-top:8px"><button class="btn" id="bacorda" style="border-color:#ffb400">Acordar faróis (teste 09 02)</button></div>
       <p class="note">Ou escolha qualquer cor:</p><input type="color" id="cfix" value="#ff0000" aria-label="Escolher cor">
     </section>
@@ -137,6 +139,7 @@ details summary{cursor:pointer;min-height:28px}
   <details class="card" style="margin-top:16px"><summary><b>Registro Bluetooth</b> (para mandar ao Claude se algo der errado)</summary>
     <div class="seg" style="margin:10px 0"><button class="btn" id="cplog">Copiar registro</button></div><pre id="log"></pre></details>
   <details class="card" style="margin-top:12px"><summary><b>Histórico</b></summary><ul>
+    <li><b>09/12/2026 · v0.8</b> — Teste automático com 12 comandos candidatos para acordar os faróis.</li>
     <li><b>09/12/2026 · v0.7</b> — Botão de teste "Acordar faróis" (comando 09 02) na aba Cor fixa.</li>
     <li><b>09/12/2026 · v0.6</b> — Conexão copiando o app oficial passo a passo (espera 1 s, consultas de status, sinal de vida a cada 2 s, sem mandar brilho sozinho).</li>
     <li><b>09/12/2026 · v0.5</b> — Comando de cor igual ao do app original (bytes 19 01), liga o strobo ao conectar, botões Ligar/Desligar.</li>
@@ -148,7 +151,7 @@ details summary{cursor:pointer;min-height:28px}
 
 <script>
 {
-const VERSAO='v0.7';
+const VERSAO='v0.8';
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSAO;
 const CORES=[['Vermelho','#ff0000'],['Verde','#00ff00'],['Azul','#0000ff'],['Branco','#ffffff'],['Ciano','#00ffff'],['Rosa','#ff00ff'],['Amarelo','#ffff00'],['Laranja','#ff6200']];
@@ -166,7 +169,7 @@ function save(){try{localStorage.setItem(KEY+'-st',JSON.stringify({t:Date.now(),
 const U=n=>'0000'+n.toString(16).padStart(4,'0')+'-0000-1000-8000-00805f9b34fb';
 const SVCS=[0x0427,0xfff0,0xffe0].map(U);
 const errTxt=e=>{if(!e)return 'erro sem descrição';if(typeof e==='string')return e;const t=[e.name,e.message].filter(Boolean).join(': ');if(t)return t;try{return JSON.stringify(e)}catch(z){return String(e)}};
-const B={dev:null,c1:null,c3:null,ok:false,busy:false,pend1:null,q3:[],cfg:null,last:'',logs:[]};
+const B={dev:null,c1:null,c3:null,c4:null,ok:false,busy:false,pend1:null,q3:[],cfg:null,last:'',logs:[]};
 const hx=a=>[...a].map(v=>v.toString(16).padStart(2,'0')).join(' ');
 function log(t){const d=new Date();B.logs.push(d.toTimeString().slice(0,8)+'.'+String(d.getMilliseconds()).padStart(3,'0')+' '+t);if(B.logs.length>300)B.logs.shift();$('log').textContent=B.logs.slice(-80).join('\n')}
 function status(t,c){$('st').textContent=t;$('dot').className='dot'+(c?' '+c:'')}
@@ -178,7 +181,7 @@ async function pump(){if(B.busy||!B.dev)return;B.busy=true;
     if(!ch)break;await (ch.writeValueWithResponse?ch.writeValueWithResponse(d):ch.writeValue(d));if(!(n==='FFF3'&&d[0]===7&&d[1]===9&&B.ok&&B.st9))log('→ '+n+' '+hx(d))}}
   catch(e){log('ERRO ao enviar: '+e.message)}finally{B.busy=false;if(B.q3.length||B.pend1)setTimeout(pump,30)}}
 function onNotify(ev){const v=ev.target.value,b=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);log('← '+hx(b));
-  if(b[0]===0x0c){if(b[1]===1){B.ok=true;status('Conectado: '+(B.dev.name||'strobo'),'on');q3([7,0x0d]);for(let i=0;i<4;i++)q3([7,0x09]);q3([7,0x07]);q3([7,0x09]);B.vivo=setInterval(()=>{if(B.ok&&!B.q3.length)q3([7,0x09])},2000);setTimeout(()=>{B.last='';send1(frame1(0x00,hex2(S.fixa)));setTimeout(()=>{B.last='';send1(frame1(0x0c,hex2(S.fixa)))},400)},800)}else{B.recusou=true;status('A central recusou a senha 1234','wait')}}
+  if(b[0]===0x0c){if(b[1]===1){B.ok=true;status('Conectado: '+(B.dev.name||'strobo'),'on');q3([7,0x0d]);for(let i=0;i<4;i++)q3([7,0x09]);q3([7,0x07]);q3([7,0x09]);B.vivo=setInterval(()=>{if(B.ok&&!B.q3.length&&!testando)q3([7,0x09])},2000);setTimeout(()=>{B.last='';send1(frame1(0x00,hex2(S.fixa)));setTimeout(()=>{B.last='';send1(frame1(0x0c,hex2(S.fixa)))},400)},800)}else{B.recusou=true;status('A central recusou a senha 1234','wait')}}
   else if(b[0]===0x07&&b.length>=15)B.cfg=[...b.slice(0,15)];
   else if(b[0]===0x09){const t='Status: '+hx(b.slice(1,9));if(t!==B.st9){B.st9=t;log(t)}}}
 async function conectar(todos){
@@ -190,7 +193,7 @@ async function conectar(todos){
     const g=await dev.gatt.connect();let svc=null;
     for(const u of SVCS){try{svc=await g.getPrimaryService(u);log('serviço '+u);break}catch(e){log('sem serviço '+u.slice(4,8)+' ('+errTxt(e)+')')}}
     if(!svc)throw new Error('serviço do strobo não encontrado');
-    B.c1=await svc.getCharacteristic(U(0xfff1));B.c3=await svc.getCharacteristic(U(0xfff3));const c2=await svc.getCharacteristic(U(0xfff2));log('características ok');
+    B.c1=await svc.getCharacteristic(U(0xfff1));B.c3=await svc.getCharacteristic(U(0xfff3));const c2=await svc.getCharacteristic(U(0xfff2));try{B.c4=await svc.getCharacteristic(U(0xfff4))}catch(e){log('sem FFF4')}log('características ok');
     c2.addEventListener('characteristicvaluechanged',onNotify);await c2.startNotifications();
     $('bcon').textContent='Desconectar';status('Entrando com a senha…','wait');
     await new Promise(r=>setTimeout(r,1000));q3([7,0x0c,0x31,0x32,0x33,0x34]);
@@ -238,12 +241,37 @@ function loop(now){
   if(S.rnd&&S.aba==='site'&&now-rndT>=S.rint*1000){rndT=now;pickRandom()}
   if(S.aba==='fab'&&varT&&now-varT>=5000){varT=now;S.cod=(S.cod+1)&0x3f;enviaCod();render()}
   let c=null;
-  if(S.aba==='site'){c=cor(now);const k=c?c.join(','):'off';if(k!==B.last){B.last=k;send1(frame1(0x0c,c||[0,0,0]))}}
+  if(S.aba==='site'&&!testando){c=cor(now);const k=c?c.join(','):'off';if(k!==B.last){B.last=k;send1(frame1(0x0c,c||[0,0,0]))}}
   else if(S.aba==='fixa')c=hex2(S.fixa);
   const b=S.bri/100,cc=c&&c.map(v=>Math.round(v*b));paint(S.aba==='fab'?[null,null,null,null]:[cc,cc,cc,cc]);
   $('beat').classList.toggle('on',now-lastBeat<90);
   if(now-lastCmd>200){lastCmd=now;$('cmd').textContent=B.ok?'Mandando para o strobo':'Só na tela'}
   requestAnimationFrame(loop)}
+const RED=()=>frame1(0x0c,[255,0,0]);
+const fx=(i,v)=>{const f=RED();f[i]=v;return f};
+async function w(ch,arr){if(!ch){log('(característica ausente)');return}const d=new Uint8Array(arr);try{await (ch.writeValueWithResponse?ch.writeValueWithResponse(d):ch.writeValue(d));log('→ teste '+hx(d))}catch(e){log('ERRO teste: '+errTxt(e))}}
+const P9=a=>{const r=new Array(9).fill(0);a.forEach((v,i)=>r[i]=v);return r};
+const TESTES=[
+ ['FFF4 recebe o quadro vermelho',()=>w(B.c4,[...RED()])],
+ ['FFF4 recebe 01',()=>w(B.c4,[1])],
+ ['Quadro com 1º byte 01',()=>w(B.c1,[...fx(0,1)])],
+ ['Quadro com 1º byte 03',()=>w(B.c1,[...fx(0,3)])],
+ ['Quadro com 1º byte 0F',()=>w(B.c1,[...fx(0,0x0f)])],
+ ['Quadro com byte 4 = 02',()=>w(B.c1,[...fx(4,2)])],
+ ['Quadro com byte 8 = 02',()=>w(B.c1,[...fx(8,2)])],
+ ['FFF3 01 01',()=>w(B.c3,P9([1,1]))],
+ ['FFF3 01 02',()=>w(B.c3,P9([1,2]))],
+ ['FFF3 08 02',()=>w(B.c3,P9([8,2]))],
+ ['FFF3 07 0B (consulta)',()=>w(B.c3,P9([7,0x0b]))],
+ ['FFF3 07 0A (consulta)',()=>w(B.c3,P9([7,0x0a]))],
+];
+let testando=false;
+async function teste(){if(!B.ok){status('Conecte o strobo antes do teste','wait');return}if(testando)return;testando=true;S.aba='fixa';render();
+  const n=$('tnum');n.hidden=false;const espera=ms=>new Promise(r=>setTimeout(r,ms));
+  while(B.busy)await espera(50);B.busy=true;
+  try{for(let i=0;i<TESTES.length;i++){n.textContent='Teste '+(i+1);status('Teste '+(i+1)+' de '+TESTES.length+' — olhe os faróis','wait');log('=== TESTE '+(i+1)+': '+TESTES[i][0]);
+      await TESTES[i][1]();await espera(300);await w(B.c3,P9([7,9]));await espera(300);await w(B.c1,[...RED()]);await espera(3400)}}
+  finally{B.busy=false;testando=false;n.textContent='Fim. Qual número acendeu?';status('Conectado: '+(B.dev&&B.dev.name||'strobo'),'on');pump()}}
 function enviaFixa(){B.last='';send1(frame1(0x0c,hex2(S.fixa)))}
 function enviaCod(){B.last='';send1(frame1(S.cod,hex2(S.fixa),S.p1,S.p2));$('cnome').value=nomes[S.cod]||''}
 
@@ -288,6 +316,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.id==='cenv'){enviaCod()}
   else if(b.id==='bliga'){B.last='';send1(frame1(0x0c,hex2(S.fixa)));return}
   else if(b.id==='bacorda'){log('TESTE: acordar faróis (09 02)');q3([0x09,0x02]);q3([7,0x09]);setTimeout(()=>{B.last='';send1(frame1(0x0c,hex2(S.fixa)))},500);return}
+  else if(b.id==='bteste'){teste();return}
   else if(b.id==='bdesl'){B.last='';send1(frame1(0x00,hex2(S.fixa)));return}
   else if(b.id==='cvar'){varT=varT?0:performance.now();if(varT)enviaCod()}
   else if(b.id==='cplog'){copiar(B.logs.join('\n'),b);return}
