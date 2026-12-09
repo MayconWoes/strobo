@@ -1,0 +1,38 @@
+# Histórico — Strobo Stetsom STR04 (site de efeitos)
+
+## 08/12/2026 — v0.1 (simulação)
+- Objetivo: recriar o app STETSOM STROBO RGB como site, com efeitos no estilo AJK Rítmico 3.0.
+- Decisões: celular iPhone (site vai rodar no navegador Bluefy); 4 faróis; descoberta dos comandos via log Bluetooth (HCI) de um Android emprestado.
+- Referência AJK Rítmico 3.0 (pesquisa): 8 cores (vermelho, verde, azul, branco, ciano, rosa, amarelo, laranja), modo áudio com microfone e sensibilidade em 2 níveis, modo automático, Random (sorteio), 7 memórias + REC. Tempo exato dos flashes não é público → ajustes de velocidade e duração no site.
+- Feito: simulador com 4 faróis; efeitos flash colorido, rítmico, VU, sequencial (ida / vai e volta / do meio pra fora), arco-íris que pisca (todos juntos / cada farol uma cor); modos Auto e Áudio (batida simulada ou manual); 8 cores AJK; velocidade, duração do flash, brilho; Random; 7 memórias.
+- Observação: dentro do Claude o navegador bloqueia Bluetooth e microfone; a versão final será hospedada fora (ex.: GitHub Pages).
+
+## 09/12/2026 — Protocolo Bluetooth decifrado (log do Android, Samsung A35)
+- Nome da central: "StroboXX" (anuncia "StroboX…"). Serviço BLE 0x0427 com 4 características:
+  - FFF1 (handle 0x1E, write): quadro de efeito/cor, 15 bytes.
+  - FFF2 (handle 0x20, notify): respostas da central (ligar notificação no CCCD 0x21 = 01 00).
+  - FFF3 (handle 0x23, write): login, consultas e brilho.
+  - FFF4 (handle 0x25, write): não usada no log.
+- Sequência ao conectar: notificação ON → FFF3 `07 0C 31 32 33 34 00 00 00` (senha "1234") → resposta `0C 01` = OK → `07 0D` → `07 09` (status) → `07 07` (configuração atual).
+- Quadro FFF1: `07 MODO P1 P2 00 R G B 00 FF 00 00 00 00 FF`
+  - MODO 0x0C com as cores escolhidas = cor fixa. Vistos também 0x00, 0x0F e 0x12 (efeitos de fábrica).
+  - R G B confirmados: FF0000 vermelho, 00FF00 verde, 0000FF azul, FF6200 laranja, FF00FF rosa, FFFFFF branco.
+  - P1/P2 vistos como 32 00 e 19 01 (provável velocidade/ajuste, ainda não confirmado).
+- Brilho (FFF3): `02 XX` com XX de 00 a 64 (0 a 100%).
+- Consultas FFF3: `07 0B` → `00 04 00 04` (provável nº de faróis por canal), `07 0A` → nome.
+- Limite visto: o quadro só tem UMA cor para todos os faróis. Ainda não apareceu comando de cor por farol.
+
+## Próximo
+- Receber o .zip do "Relatório de bug" do Android e decifrar os comandos.
+- v0.2: ligar o site no strobo (Web Bluetooth) e testar o atraso.
+
+## 09/12/2026 — v0.2 (conecta de verdade)
+- Site publicado em /strobo/ do site da Woestehoff (Vercel, com login). Abrir no iPhone pelo app Bluefy.
+- Conectar (filtro nome "Strobo", serviço 0x0427; botão "Buscar todos" se não aparecer), login 1234 automático, lê a configuração (07 07) e usa como base dos quadros.
+- Abas: Efeitos do site (flash colorido, rítmico, arco-íris pisca, duas cores; mandados ao vivo como cor fixa 0C + apagado 000000), Cor fixa (8 cores AJK + qualquer cor), Efeitos de fábrica (explorador: códigos 00–3F, ajuste byte 2 e 3, varredura de 5 s, nomear cada código).
+- Brilho por FFF3 `02 XX`. Microfone do celular para o modo Áudio (se o navegador liberar). Registro Bluetooth copiável.
+- Testado no PC com strobo simulado: bytes de login, cor, brilho e explorador iguais aos do app original.
+- Pendente: ele testar no carro; mandar a lista de efeitos de fábrica nomeados; achar comando de farol separado (VU, sequencial, arco-íris cada farol).
+
+## 09/12/2026 — v0.3 (site próprio)
+- A pedido dele, saiu do site da Woestehoff: repositório MayconWoes/strobo (público) + GitHub Pages → https://mayconwoes.github.io/strobo/ , sem login. Pasta /strobo removida do site da Woestehoff.
