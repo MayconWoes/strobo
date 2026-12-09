@@ -106,3 +106,7 @@
 - Teste farol separado (v1.6): TODOS os 10 acenderam os 4 juntos → nenhum desses bytes é máscara de farol.
 - Pedido: arco-íris acendendo um farol e apagando o outro em sequência, sem microfone.
 - Saída: grupo 'Sequência' usa um efeito de fábrica da central (código S.mseq, padrão 0F — visto no log do app; 12 também) com byte 2 = 25 e o site trocando a cor (arco-íris a cada 500 ms ou cores AJK). Explorador manda os códigos com byte 2 = 25 e tem 'Usar na Sequência'. Falta ele dizer qual código faz corrida.
+
+## 09/12/2026 — v2.0
+- Pedido: um botão para ligar/desligar o microfone que fica sempre no estado escolhido.
+- Botão 'Microfone: LIGADO/DESLIGADO' no topo (S.micOn, gravado para sempre em localStorage strobo-str04-v2-mic). DESLIGADO: byte 2 de todos os quadros = 0 (microfone da central parado), microfone do celular desligado, modo volta para Auto. LIGADO: byte 2 = 'Sensibilidade do microfone da central' (padrão 25) e microfone do celular ligado (no 1º toque na página, se o navegador permitir). Slider 'Microfone da central' antigo removido. Sequência usa byte 2 = 25.

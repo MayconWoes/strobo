@@ -70,6 +70,7 @@ details summary{cursor:pointer;min-height:28px}
   <div class="conn">
     <button class="btn big" id="bcon">Conectar strobo</button>
     <span><span class="dot" id="dot"></span><span id="st">Desconectado — mostrando só na tela</span></span>
+    <button class="btn" id="bmictop" style="font-size:17px"></button>
     <button class="lnk" id="btodos" hidden>Não apareceu? Buscar todos</button>
   </div>
 </header>
@@ -95,15 +96,14 @@ details summary{cursor:pointer;min-height:28px}
     <section class="card"><h2>Ajustes</h2>
       <label class="sl">Velocidade<output id="o_vel"></output><input type="range" id="vel" min="1" max="10" value="5"></label>
       <label class="sl">Duração do flash<output id="o_dur"></output><input type="range" id="dur" min="40" max="400" step="10" value="120"></label>
-      <label class="sl">Microfone da central (0 = desligado)<output id="o_p1b"></output><input type="range" id="p1b" min="0" max="60" value="0"></label>
-      <label class="sl">Sensibilidade (Batida pela central)<output id="o_senc"></output><input type="range" id="senc" min="1" max="60" value="25"></label>
+            <label class="sl">Sensibilidade do microfone da central<output id="o_senc"></output><input type="range" id="senc" min="1" max="60" value="25"></label>
       <label class="sl">Suavidade da transição<output id="o_tr"></output><input type="range" id="tr" min="3" max="40" value="14"></label>
       <label class="sl">Brilho<output id="o_bri"></output><input type="range" id="bri" min="0" max="100" step="5" value="100"></label>
     </section>
     <section class="card"><h2>Modo</h2>
       <div class="seg" id="modo"></div>
       <p class="note" id="modoTxt"></p>
-      <div class="seg" style="margin-top:12px"><button class="btn" id="bmic">Microfone do celular</button><button class="btn" id="mus" aria-pressed="false">Música simulada</button><button class="btn" id="tap">Bater</button></div>
+      <div class="seg" style="margin-top:12px"><button class="btn" id="mus" aria-pressed="false">Música simulada</button><button class="btn" id="tap">Bater</button></div>
       <p class="note" id="micTxt"></p>
       <label class="sl" style="margin-top:12px">BPM da música simulada<output id="o_bpm"></output><input type="range" id="bpm" min="70" max="180" value="128"></label>
       <label class="sl">Sensibilidade do grave<output id="o_sens"></output><input type="range" id="sens" min="1" max="2" step="1" value="2"></label>
@@ -150,6 +150,7 @@ details summary{cursor:pointer;min-height:28px}
   <details class="card" style="margin-top:16px"><summary><b>Registro Bluetooth</b> (para mandar ao Claude se algo der errado)</summary>
     <div class="seg" style="margin:10px 0"><button class="btn" id="cplog">Copiar registro</button></div><pre id="log"></pre></details>
   <details class="card" style="margin-top:12px"><summary><b>Histórico</b></summary><ul>
+    <li><b>09/12/2026 · v2.0</b> — Botão Microfone LIGADO/DESLIGADO no topo: liga e desliga o do celular e o da central juntos e fica gravado.</li>
     <li><b>09/12/2026 · v1.9</b> — Efeitos de Sequência usando um efeito da própria central (padrão 0F) com a cor girando no arco-íris; botão "Usar na Sequência" no explorador.</li>
     <li><b>09/12/2026 · v1.8</b> — Microfone do celular só com o grave (40–110 Hz) e ignorando a voz.</li>
     <li><b>09/12/2026 · v1.7</b> — Piscar mais lento (velocidade padrão 3, vai até bem lento) e efeitos Na batida: pelo microfone do celular ou pelo microfone da central, com a cor do degradê mudando.</li>
@@ -167,7 +168,7 @@ details summary{cursor:pointer;min-height:28px}
 
 <script>
 {
-const VERSAO='v1.9';
+const VERSAO='v2.0';
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSAO;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -181,10 +182,11 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const S={aba:'site',fx:'degrade',mseq:15,tr:14,m13:1,m14:1,m17:1,mc:12,senc:25,modo:'auto',cores:[1,1,1,1,1,1,1,1],vel:3,dur:120,bri:100,bpm:128,sens:2,mus:false,rnd:false,rint:8,fixa:'#ff0000',cod:0,p1:0,p2:1};
 const KEY='strobo-str04-v2';
 let mem=Array(7).fill(null),nomes={},rec=false;
+try{S.micOn=localStorage.getItem(KEY+'-mic')==='1'}catch(e){S.micOn=false}
 try{const m=JSON.parse(localStorage.getItem(KEY+'-mem')||'null');if(Array.isArray(m)&&m.length===7)mem=m}catch(e){}
 try{nomes=JSON.parse(localStorage.getItem(KEY+'-nomes')||'{}')||{}}catch(e){}
-try{const s=JSON.parse(localStorage.getItem(KEY+'-st')||'null');if(s&&Date.now()-s.t<3*3600e3)Object.assign(S,s.S)}catch(e){}
-function save(){try{localStorage.setItem(KEY+'-st',JSON.stringify({t:Date.now(),S}));localStorage.setItem(KEY+'-mem',JSON.stringify(mem));localStorage.setItem(KEY+'-nomes',JSON.stringify(nomes))}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem(KEY+'-st')||'null');if(s&&Date.now()-s.t<3*3600e3){delete s.S.micOn;Object.assign(S,s.S)}}catch(e){}
+function save(){try{localStorage.setItem(KEY+'-mic',S.micOn?'1':'0');localStorage.setItem(KEY+'-st',JSON.stringify({t:Date.now(),S}));localStorage.setItem(KEY+'-mem',JSON.stringify(mem));localStorage.setItem(KEY+'-nomes',JSON.stringify(nomes))}catch(e){}}
 
 /* ---------- efeitos: cada passo = [cor ou null, tempo em ms] ---------- */
 const cs=()=>{const a=CORES.filter((c,i)=>S.cores[i]).map(c=>hex2(c[1]));return a.length?a:[[255,255,255]]};
@@ -270,7 +272,7 @@ function wr(ch,arr,tag){pend++;const d=new Uint8Array(arr);
   const p=chain.then(async()=>{if(!ch||!B.dev)return;ultEnvio=performance.now();try{await (ch.writeValueWithResponse?ch.writeValueWithResponse(d):ch.writeValue(d));if(tag)log('→ '+tag+' '+hx(d))}catch(e){log('ERRO ao enviar: '+errTxt(e))}}).finally(()=>pend--);
   chain=p.catch(()=>{});return p}
 const q3=(arr,tag='FFF3')=>wr(B.c3,P9(arr),tag);
-function frame1(mode,rgb,p1,p2){const t=(B.cfg?[...B.cfg]:[7,0x0c,0x19,0x01,0,0,0,0,0,0xff,0,0,0,0,0xff]);t[0]=7;t[1]=mode;t[2]=p1!=null?p1:S.p1;t[3]=p2!=null?p2:S.p2;t[5]=rgb[0];t[6]=rgb[1];t[7]=rgb[2];return [...t]}
+function frame1(mode,rgb,p1,p2){const t=(B.cfg?[...B.cfg]:[7,0x0c,0x19,0x01,0,0,0,0,0,0xff,0,0,0,0,0xff]);t[0]=7;t[1]=mode;t[2]=p1!=null?p1:(S.micOn?S.senc:0);t[3]=p2!=null?p2:S.p2;t[5]=rgb[0];t[6]=rgb[1];t[7]=rgb[2];return [...t]}
 function onNotify(ev){const v=ev.target.value,b=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);
   if(b[0]===0x09){const t='Status: '+hx(b.slice(1,9));if(t!==B.st9){B.st9=t;log(t)}return}
   log('← '+hx(b));
@@ -312,7 +314,7 @@ function paint(c){const b=S.bri/100,cc=c&&c.map(v=>Math.round(v*b)),k=cc?cc.join
 
 /* ---------- motor: cada passo espera o strobo confirmar ---------- */
 let dbg=0;async function mostra(c,ms){paint(c);const k=c?c.join():'0,0,0';const t0=performance.now();
-  if(k!==B.last){B.last=k;if(B.ok){const sq=FXK[S.fx][0]==='S';const f=frame1(sq?S.mseq:S.mc,c||[0,0,0],sq?25:S.fx==='batCentral'&&S.modo==='auto'?S.senc:null);await wr(B.c1,f,dbg>0?'FFF1':'');if(dbg>0)dbg--}else await sleep(45)}
+  if(k!==B.last){B.last=k;if(B.ok){const sq=FXK[S.fx][0]==='S';const f=frame1(sq?S.mseq:S.mc,c||[0,0,0],sq?25:null);await wr(B.c1,f,dbg>0?'FFF1':'');if(dbg>0)dbg--}else await sleep(45)}
   const resto=ms-(performance.now()-t0);if(resto>0)await sleep(resto)}
 let it=null,itK='',beatPend=0,lastBeat=-1e4,nextBeat=performance.now(),beatN=0,testando=false,ai=0;
 function beat(){beatPend=1;lastBeat=performance.now();beatN++}
@@ -334,7 +336,7 @@ function micTick(now){const {an,buf,ac}=mic;an.getByteFrequencyData(buf);const b
   const g=med(40,110),v=med(300,2500);mic.avg=mic.avg*.97+g*.03;const th=S.sens==2?1.3:1.6;
   const sobe=g-(mic.ant||0);mic.ant=g;mic.nv=g;
   if(g>.2&&g>mic.avg*th&&sobe>.035&&g>v*1.35&&now-mic.last>180){mic.last=now;beat()}}
-async function ligarMic(){if(mic){mic.st.getTracks().forEach(t=>t.stop());mic.ac.close();mic=null;$('micTxt').textContent='Microfone desligado.';render();return}
+async function ligarMic(){if(mic)return;
   try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     const ac=new (window.AudioContext||window.webkitAudioContext)();const an=ac.createAnalyser();an.fftSize=4096;an.smoothingTimeConstant=.2;ac.createMediaStreamSource(st).connect(an);
     mic={st,ac,an,buf:new Uint8Array(an.frequencyBinCount),avg:0,last:0};S.mus=false;S.modo='audio';$('micTxt').textContent='Microfone ligado com filtro só de GRAVE (40–110 Hz): voz não faz piscar.';render()}
@@ -366,7 +368,7 @@ async function teste(){if(!B.ok){status('Conecte o strobo antes do teste','wait'
 
 /* ---------- tela ---------- */
 const h2x=n=>n.toString(16).toUpperCase().padStart(2,'0');
-function outs(){$('o_p1b').textContent=S.p1==0?'desligado':S.p1+(S.p1==25?' (como o app)':'');$('o_tr').textContent=S.tr+' piscadas por cor';$('o_vel').textContent=S.vel+(S.vel<=2?' (bem lento)':S.vel==5?' (normal)':S.vel>=8?' (rápido)':'');$('o_senc').textContent=S.senc;$('o_dur').textContent=S.dur+' ms';$('o_bri').textContent=$('o_bri2').textContent=S.bri+'%';$('o_bpm').textContent=S.bpm+' BPM';$('o_sens').textContent=S.sens==2?'Alta':'Baixa';$('o_rint').textContent=S.rint+' s';$('o_p1').textContent=S.p1;$('o_p2').textContent=S.p2}
+function outs(){$('o_tr').textContent=S.tr+' piscadas por cor';$('o_vel').textContent=S.vel+(S.vel<=2?' (bem lento)':S.vel==5?' (normal)':S.vel>=8?' (rápido)':'');$('o_senc').textContent=S.senc;$('o_dur').textContent=S.dur+' ms';$('o_bri').textContent=$('o_bri2').textContent=S.bri+'%';$('o_bpm').textContent=S.bpm+' BPM';$('o_sens').textContent=S.sens==2?'Alta':'Baixa';$('o_rint').textContent=S.rint+' s';$('o_p1').textContent=S.p1;$('o_p2').textContent=S.p2}
 const fxBtn=f=>`<button class="btn" data-fx="${f[1]}" aria-pressed="${S.fx===f[1]}">${f[2]}<small>${f[3]}</small></button>`;
 function render(){
   $('tabs').innerHTML=[['site','Efeitos'],['fixa','Cor fixa'],['fab','Efeitos de fábrica']].map(([k,t])=>`<button class="btn" data-aba="${k}" aria-pressed="${S.aba===k}">${t}</button>`).join('');
@@ -374,11 +376,11 @@ function render(){
   $('fxS').innerHTML=FX.filter(f=>f[0]==='S').map(fxBtn).join('');$('seqTxt').textContent='Código da central usado: '+h2x(S.mseq)+(nomes[S.mseq]?' — '+nomes[S.mseq]:'')+'. Troque em Efeitos de fábrica → "Usar na Sequência".';$('fxB').innerHTML=FX.filter(f=>f[0]==='B').map(fxBtn).join('');$('fxT').innerHTML=FX.filter(f=>f[0]==='T').map(fxBtn).join('');$('fxX').innerHTML=FX.filter(f=>f[0]==='X').map(fxBtn).join('');$('fxA').innerHTML=FX.filter(f=>f[0]==='A').map(fxBtn).join('');$('fxN').innerHTML=FX.filter(f=>f[0]==='N').map(fxBtn).join('');
   $('modo').innerHTML=[['auto','Auto'],['audio','Áudio (na batida)']].map(([k,t])=>`<button class="btn" data-m="${k}" aria-pressed="${S.modo===k}">${t}</button>`).join('');
   $('modoTxt').textContent=S.modo==='auto'?'O efeito roda sozinho na velocidade escolhida.':'Cada batida = uma piscada de cor nova, no estilo do efeito escolhido. A batida vem do microfone, da música simulada ou do botão Bater.';
-  $('bmic').setAttribute('aria-pressed',!!mic);$('bmic').textContent=mic?'Microfone do celular: LIGADO (toque para desligar)':'Microfone do celular: desligado';
+  const mt=$('bmictop');mt.setAttribute('aria-pressed',!!S.micOn);mt.textContent=S.micOn?'Microfone: LIGADO':'Microfone: DESLIGADO';
   $('sw').innerHTML=CORES.map(([n,h],i)=>`<button class="chip${i===2?' dk':''}" data-c="${i}" aria-pressed="${!!S.cores[i]}" style="background:${h}">${n}</button>`).join('');
   $('sw2').innerHTML=CORES.map(([n,h],i)=>`<button class="chip${i===2?' dk':''}" data-f="${h}" aria-pressed="${S.fixa===h}" style="background:${h}">${n}</button>`).join('');
   $('cfix').value=S.fixa;
-  for(const id of ['vel','dur','bri','bpm','sens','rint','p1','p2','tr','senc'])$(id).value=S[id];$('p1b').value=Math.min(60,S.p1);$('bri2').value=S.bri;
+  for(const id of ['vel','dur','bri','bpm','sens','rint','p1','p2','tr','senc'])$(id).value=S[id];$('bri2').value=S.bri;
   outs();$('rnd').setAttribute('aria-pressed',S.rnd);$('mus').setAttribute('aria-pressed',S.mus);$('ccod').textContent=h2x(S.cod);$('cusado').textContent='Cor firme: '+h2x(S.mc)+' · Sequência: '+h2x(S.mseq);$('cvar').setAttribute('aria-pressed',!!varT);
   $('mem').innerHTML=mem.map((m,i)=>`<button class="btn${m?' has':''}" data-mem="${i}" aria-label="Memória ${i+1}">${i+1}</button>`).join('');
   const ks=Object.keys(nomes).map(Number).sort((a,b)=>a-b);
@@ -389,8 +391,9 @@ async function copiar(t,b){try{await navigator.clipboard.writeText(t);b.textCont
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(b.id==='bcon'){B.dev&&B.dev.gatt&&B.dev.gatt.connected?B.dev.gatt.disconnect():conectar(false);return}
   if(b.id==='btodos'){conectar(true);return}
+  if(b.id==='bmictop'){S.micOn=!S.micOn;B.last='';if(S.micOn){if(!mic)ligarMic()}else{if(mic){mic.st.getTracks().forEach(t=>t.stop());mic.ac.close();mic=null}if(S.modo==='audio')S.modo='auto';$('micTxt').textContent='Microfones desligados: só os efeitos automáticos.'}log('microfone '+(S.micOn?'LIGADO':'DESLIGADO'));render();save();return}
   if(d.aba){S.aba=d.aba;varT=0;B.last='';if(S.aba==='fixa')enviaFixa();if(S.aba==='fab')enviaCod()}
-  else if(d.fx){S.fx=d.fx;S.rnd=false;it=null;if(d.fx==='batCel'){S.modo='audio';if(!mic)ligarMic()}if(d.fx==='batCentral'){S.modo='auto';B.last=''}dbg=12;log('efeito: '+FXK[d.fx][2]+' | cores ligadas: '+CORES.filter((c,i)=>S.cores[i]).map(c=>c[0]).join(', '))}
+  else if(d.fx){S.fx=d.fx;S.rnd=false;it=null;if(d.fx==='batCel'){S.modo='audio';if(!S.micOn){S.micOn=true}if(!mic)ligarMic()}if(d.fx==='batCentral'&&!S.micOn){S.micOn=true}if(d.fx==='batCentral'){S.modo='auto';B.last=''}dbg=12;log('efeito: '+FXK[d.fx][2]+' | cores ligadas: '+CORES.filter((c,i)=>S.cores[i]).map(c=>c[0]).join(', '))}
   else if(d.m){S.modo=d.m}
   else if(d.c){const i=+d.c;S.cores[i]=S.cores[i]?0:1;if(!S.cores.some(Boolean))S.cores[i]=1}
   else if(d.f){S.fixa=d.f;enviaFixa()}
@@ -401,8 +404,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.id==='btodas'){S.cores=[1,1,1,1,1,1,1,1];it=null}
   else if(b.id==='tap'){beat();return}
   else if(b.id==='mus'){S.mus=!S.mus;nextBeat=performance.now()}
-  else if(b.id==='bmic'){ligarMic();return}
-  else if(b.id==='rnd'){S.rnd=!S.rnd;rndT=performance.now()}
+    else if(b.id==='rnd'){S.rnd=!S.rnd;rndT=performance.now()}
   else if(b.id==='rec'){rec=!rec;b.setAttribute('aria-pressed',rec);$('memTxt').textContent=rec?'Escolha o número da memória para gravar.':'Toque em REC e depois num número para gravar. Toque no número para usar.';return}
   else if(b.id==='cmenos'||b.id==='cmais'){S.cod=(S.cod+(b.id==='cmais'?1:63))&0x3f;enviaCod()}
   else if(b.id==='cenv'){enviaCod()}
@@ -422,10 +424,10 @@ for(const id of ['vel','dur','bpm','sens','rint','tr','senc'])$(id).addEventList
 for(const id of ['bri','bri2'])$(id).addEventListener('input',e=>{S.bri=+e.target.value;$('bri').value=$('bri2').value=S.bri;outs();telaK='';applyBri();save()});
 for(const id of ['p1','p2']){$(id).addEventListener('input',e=>{S[id]=+e.target.value;outs()});$(id).addEventListener('change',()=>{enviaCod();save()})}
 $('cfix').addEventListener('input',e=>{S.fixa=e.target.value;enviaFixa();render();save()});
-$('p1b').addEventListener('input',e=>{S.p1=+e.target.value;$('p1').value=S.p1;outs();B.last='';save()});
 $('cnome').addEventListener('input',e=>{const v=e.target.value.trim();if(v)nomes[S.cod]=v;else delete nomes[S.cod];save()});
 $('cnome').addEventListener('change',()=>render());
 render();requestAnimationFrame(tick);motor();
+document.addEventListener('click',()=>{if(S.micOn&&!mic)ligarMic()},{once:true,capture:true});
 }
 </script>
 </body></html>
