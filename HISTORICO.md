@@ -84,3 +84,6 @@
 ## 09/12/2026 — v1.4
 - Teste real: a COR FIXA (modo 0C) também treme; com byte 2 = 0 MELHOROU → 0C deve ser um efeito de strobo da própria central e o byte 2 é a velocidade dele. Precisa achar o código de cor FIRME.
 - Feito: byte 2 padrão 0 (migração m14); código do modo usado nos efeitos/cor fixa virou configurável (S.mc, padrão 0C); no explorador, 'Testar um por um' a cada 4 s e botão 'Usar este código nos efeitos'.
+
+## 09/12/2026 — v1.5
+- Ele pediu para desativar o microfone. Hipótese forte: byte 2 do quadro (0C ... P1) = sensibilidade do MICROFONE INTERNO da central (app manda 25; com 0 o tremido melhorou = central parou de reagir ao barulho). Ajuste renomeado 'Microfone da central (0 = desligado)', padrão 0. Botão do microfone do celular mostra LIGADO/desligado.

@@ -92,14 +92,14 @@ details summary{cursor:pointer;min-height:28px}
     <section class="card"><h2>Ajustes</h2>
       <label class="sl">Velocidade<output id="o_vel"></output><input type="range" id="vel" min="1" max="10" value="5"></label>
       <label class="sl">Duração do flash<output id="o_dur"></output><input type="range" id="dur" min="40" max="400" step="10" value="120"></label>
-      <label class="sl">Resposta da central (menor = flash mais seco)<output id="o_p1b"></output><input type="range" id="p1b" min="0" max="60" value="0"></label>
+      <label class="sl">Microfone da central (0 = desligado)<output id="o_p1b"></output><input type="range" id="p1b" min="0" max="60" value="0"></label>
       <label class="sl">Suavidade da transição<output id="o_tr"></output><input type="range" id="tr" min="3" max="40" value="14"></label>
       <label class="sl">Brilho<output id="o_bri"></output><input type="range" id="bri" min="0" max="100" step="5" value="100"></label>
     </section>
     <section class="card"><h2>Modo</h2>
       <div class="seg" id="modo"></div>
       <p class="note" id="modoTxt"></p>
-      <div class="seg" style="margin-top:12px"><button class="btn" id="bmic">Usar microfone</button><button class="btn" id="mus" aria-pressed="false">Música simulada</button><button class="btn" id="tap">Bater</button></div>
+      <div class="seg" style="margin-top:12px"><button class="btn" id="bmic">Microfone do celular</button><button class="btn" id="mus" aria-pressed="false">Música simulada</button><button class="btn" id="tap">Bater</button></div>
       <p class="note" id="micTxt"></p>
       <label class="sl" style="margin-top:12px">BPM da música simulada<output id="o_bpm"></output><input type="range" id="bpm" min="70" max="180" value="128"></label>
       <label class="sl">Sensibilidade do microfone<output id="o_sens"></output><input type="range" id="sens" min="1" max="2" step="1" value="2"></label>
@@ -145,6 +145,7 @@ details summary{cursor:pointer;min-height:28px}
   <details class="card" style="margin-top:16px"><summary><b>Registro Bluetooth</b> (para mandar ao Claude se algo der errado)</summary>
     <div class="seg" style="margin:10px 0"><button class="btn" id="cplog">Copiar registro</button></div><pre id="log"></pre></details>
   <details class="card" style="margin-top:12px"><summary><b>Histórico</b></summary><ul>
+    <li><b>09/12/2026 · v1.5</b> — Botões claros para os dois microfones: do celular (liga/desliga) e da central (0 = desligado).</li>
     <li><b>09/12/2026 · v1.4</b> — Resposta da central em 0 (treme menos) e botão para escolher, nos Efeitos de fábrica, o código que deixa a luz firme.</li>
     <li><b>09/12/2026 · v1.3</b> — Pisca mais natural: flash padrão 120 ms, ritmo compensando o tempo do Bluetooth, brilho 100% ao conectar, todas as cores ligadas, ajuste "Resposta da central".</li>
     <li><b>09/12/2026 · v1.2</b> — Mais 14 efeitos: degradê com apagão, pisca crescente, cometa, strobo pesado, rajada tripla, explosão, batimento, oceano, pôr do sol, Brasil, fogo, neon, polícia EUA e festa.</li>
@@ -157,7 +158,7 @@ details summary{cursor:pointer;min-height:28px}
 
 <script>
 {
-const VERSAO='v1.4';
+const VERSAO='v1.5';
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSAO;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -340,7 +341,7 @@ async function teste(){if(!B.ok){status('Conecte o strobo antes do teste','wait'
 
 /* ---------- tela ---------- */
 const h2x=n=>n.toString(16).toUpperCase().padStart(2,'0');
-function outs(){$('o_p1b').textContent=S.p1+(S.p1==25?' (igual ao app)':S.p1==0?' (mais firme)':'');$('o_tr').textContent=S.tr+' piscadas por cor';$('o_vel').textContent=S.vel+(S.vel==5?' (normal)':'');$('o_dur').textContent=S.dur+' ms';$('o_bri').textContent=$('o_bri2').textContent=S.bri+'%';$('o_bpm').textContent=S.bpm+' BPM';$('o_sens').textContent=S.sens==2?'Alta':'Baixa';$('o_rint').textContent=S.rint+' s';$('o_p1').textContent=S.p1;$('o_p2').textContent=S.p2}
+function outs(){$('o_p1b').textContent=S.p1==0?'desligado':S.p1+(S.p1==25?' (como o app)':'');$('o_tr').textContent=S.tr+' piscadas por cor';$('o_vel').textContent=S.vel+(S.vel==5?' (normal)':'');$('o_dur').textContent=S.dur+' ms';$('o_bri').textContent=$('o_bri2').textContent=S.bri+'%';$('o_bpm').textContent=S.bpm+' BPM';$('o_sens').textContent=S.sens==2?'Alta':'Baixa';$('o_rint').textContent=S.rint+' s';$('o_p1').textContent=S.p1;$('o_p2').textContent=S.p2}
 const fxBtn=f=>`<button class="btn" data-fx="${f[1]}" aria-pressed="${S.fx===f[1]}">${f[2]}<small>${f[3]}</small></button>`;
 function render(){
   $('tabs').innerHTML=[['site','Efeitos'],['fixa','Cor fixa'],['fab','Efeitos de fábrica']].map(([k,t])=>`<button class="btn" data-aba="${k}" aria-pressed="${S.aba===k}">${t}</button>`).join('');
@@ -348,7 +349,7 @@ function render(){
   $('fxT').innerHTML=FX.filter(f=>f[0]==='T').map(fxBtn).join('');$('fxX').innerHTML=FX.filter(f=>f[0]==='X').map(fxBtn).join('');$('fxA').innerHTML=FX.filter(f=>f[0]==='A').map(fxBtn).join('');$('fxN').innerHTML=FX.filter(f=>f[0]==='N').map(fxBtn).join('');
   $('modo').innerHTML=[['auto','Auto'],['audio','Áudio (na batida)']].map(([k,t])=>`<button class="btn" data-m="${k}" aria-pressed="${S.modo===k}">${t}</button>`).join('');
   $('modoTxt').textContent=S.modo==='auto'?'O efeito roda sozinho na velocidade escolhida.':'Cada batida = uma piscada de cor nova, no estilo do efeito escolhido. A batida vem do microfone, da música simulada ou do botão Bater.';
-  $('bmic').setAttribute('aria-pressed',!!mic);
+  $('bmic').setAttribute('aria-pressed',!!mic);$('bmic').textContent=mic?'Microfone do celular: LIGADO (toque para desligar)':'Microfone do celular: desligado';
   $('sw').innerHTML=CORES.map(([n,h],i)=>`<button class="chip${i===2?' dk':''}" data-c="${i}" aria-pressed="${!!S.cores[i]}" style="background:${h}">${n}</button>`).join('');
   $('sw2').innerHTML=CORES.map(([n,h],i)=>`<button class="chip${i===2?' dk':''}" data-f="${h}" aria-pressed="${S.fixa===h}" style="background:${h}">${n}</button>`).join('');
   $('cfix').value=S.fixa;
