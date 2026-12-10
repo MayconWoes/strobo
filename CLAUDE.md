@@ -17,3 +17,6 @@ Dono: Maycon (não programa). Projeto pessoal: controlar o strobo Stetsom STR04 
 - ACORDAR FARÓIS: FFF3 `01 02` (achado no teste automático 9, 09/12). Sem ele a central aceita os quadros mas os faróis ficam apagados (status 07 09 termina em 00 em vez de 02). Ao fechar, o app oficial apaga os faróis (provável `01 00`, a confirmar).
 - Cada write leva ~40–60 ms → flash mínimo ~50 ms. Efeitos do site = mandar cor fixa e 000000 em sequência (só uma cor para os 4 faróis; comando de farol separado ainda não achado).
 - Script que decodifica btsnoop: ver HISTORICO (parser simples de ATT; bugreport Android → FS/data/log/bt/btsnoop_hci.log).
+
+## Estado (10/12/2026, v3.0)
+- A pedido dele o site virou SIMPLES: só o arco-íris aceso sem piscar (cor girando, 1 quadro por escrita BLE), botão grande Ligar/Desligar (desligar = quadro com RGB 000000), Velocidade (2,5–60 s por volta), Brilho (02 XX), Microfone LIGADO/DESLIGADO no topo (byte 2 do quadro = sensibilidade da central ou 0) e aba 'Efeitos da Stetsom' (códigos 00–3F da central, com nomes). Os 47 efeitos antigos foram removidos (estão no histórico do git, v2.1 = commit 63126d4).

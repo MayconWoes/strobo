@@ -64,208 +64,89 @@ details summary{cursor:pointer;min-height:28px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
-
+<style>
+.power{width:100%;min-height:72px;font:800 28px/1 "Saira Condensed",sans-serif;border-radius:16px;border:2px solid var(--ln);background:#1e1e25;cursor:pointer}
+.power[aria-pressed=true]{background:linear-gradient(90deg,#ff0040,#ff8a00,#ffe600,#00e05a,#00b3ff,#7a3cff,#ff00c8);color:#000;border-color:#fff}
+.pill{font-size:17px}
+</style>
 <header class="band wrap" style="padding-bottom:0">
-  <div class="top"><h1>Strobo STR04 · efeitos estilo AJK</h1><span class="ver">versão <b id="ver"></b></span></div>
+  <div class="top"><h1>Strobo STR04 · arco-íris</h1><span class="ver">versão <b id="ver"></b></span></div>
   <div class="conn">
     <button class="btn big" id="bcon">Conectar strobo</button>
     <span><span class="dot" id="dot"></span><span id="st">Desconectado — mostrando só na tela</span></span>
-    <button class="btn" id="bmictop" style="font-size:17px"></button>
-    <button class="btn" id="bseqtop" style="font-size:17px">Modo sequencial</button>
+    <button class="btn pill" id="bmictop"></button>
     <button class="lnk" id="btodos" hidden>Não apareceu? Buscar todos</button>
   </div>
 </header>
 
 <section class="stage" aria-label="Faróis">
   <div class="row" id="row"></div>
-  <div id="finder" hidden style="max-width:1140px;margin:0 auto;padding:0 max(5vw,16px) 16px;text-align:center"><p style="margin:0;color:var(--mu)">Olhe o strobo. Quando os LEDs acenderem e apagarem em sequência, toque em É esse!</p><p id="fnum" style="font:800 72px/1.1 'Saira Condensed',sans-serif;margin:6px 0"></p><div class="seg" style="justify-content:center"><button class="btn big" id="fok">É esse!</button><button class="btn" id="fvolta">◀ Voltar 1</button><button class="btn" id="fpara">Parar</button></div></div>
-  <div class="stat"><span><span class="beat" id="beat"></span>Batida</span><span id="now">—</span><span id="cmd"></span></div>
+  <div class="stat"><span id="now">—</span><span id="cmd"></span></div>
 </section>
 
 <main class="band wrap">
   <div class="tabs" id="tabs"></div>
 
-  <div id="t_site" class="grid">
-    <section class="card" style="grid-column:1/-1"><h2>Efeito</h2>
-      <p class="grp">Sequência (usa um efeito da própria central)</p><div class="fx" id="fxS"></div>
-      <p class="note" id="seqTxt" style="margin:-6px 0 6px"></p><div class="seg" style="margin-bottom:14px"><button class="btn" id="bseqbusca">Procurar de novo</button></div>
-      <p class="grp">Na batida (pisca só quando tem som, cor do degradê mudando)</p><div class="fx" id="fxB"></div>
-      <p class="grp">Pisca com transição (a cor muda aos poucos)</p><div class="fx" id="fxT"></div>
-      <p class="grp">Estilo AJK (tabela do Rítmico 3.0)</p><div class="fx" id="fxA"></div>
-      <p class="grp">Criados para você</p><div class="fx" id="fxN"></div>
-      <p class="grp">Mais efeitos (temas, pesados e calmos)</p><div class="fx" id="fxX"></div>
-      <p class="note">Todos os faróis fazem o mesmo efeito juntos. Efeitos de farol separado (VU, scan, sequencial) dependem de achar o comando na aba Efeitos de fábrica.</p></section>
+  <div id="t_arco" class="grid">
+    <section class="card" style="grid-column:1/-1">
+      <button class="power" id="bpower" aria-pressed="true">STROBO LIGADO</button>
+      <p class="note" style="text-align:center">Arco-íris aceso, sem piscar, com a cor girando suave. Toque para apagar ou acender.</p>
+    </section>
     <section class="card"><h2>Ajustes</h2>
-      <label class="sl">Velocidade<output id="o_vel"></output><input type="range" id="vel" min="1" max="10" value="5"></label>
-      <label class="sl">Duração do flash<output id="o_dur"></output><input type="range" id="dur" min="40" max="400" step="10" value="120"></label>
-            <label class="sl">Sensibilidade do microfone da central<output id="o_senc"></output><input type="range" id="senc" min="1" max="60" value="25"></label>
-      <label class="sl">Suavidade da transição<output id="o_tr"></output><input type="range" id="tr" min="3" max="40" value="14"></label>
-      <label class="sl">Brilho<output id="o_bri"></output><input type="range" id="bri" min="0" max="100" step="5" value="100"></label>
+      <label class="sl">Velocidade do arco-íris<output id="o_vel"></output><input type="range" id="vel" min="1" max="10" value="4"></label>
+      <label class="sl">Brilho<output id="o_bri"></output><input type="range" id="bri" min="5" max="100" step="5" value="100"></label>
+      <label class="sl">Sensibilidade do microfone da central<output id="o_senc"></output><input type="range" id="senc" min="1" max="60" value="25"></label>
+      <p class="note">Com o microfone LIGADO a central pisca com o som em cima do arco-íris. DESLIGADO, a luz fica firme.</p>
     </section>
-    <section class="card"><h2>Modo</h2>
-      <div class="seg" id="modo"></div>
-      <p class="note" id="modoTxt"></p>
-      <div class="seg" style="margin-top:12px"><button class="btn" id="mus" aria-pressed="false">Música simulada</button><button class="btn" id="tap">Bater</button></div>
-      <p class="note" id="micTxt"></p>
-      <label class="sl" style="margin-top:12px">BPM da música simulada<output id="o_bpm"></output><input type="range" id="bpm" min="70" max="180" value="128"></label>
-      <label class="sl">Sensibilidade do grave<output id="o_sens"></output><input type="range" id="sens" min="1" max="2" step="1" value="2"></label>
-    </section>
-    <section class="card"><h2>Cores AJK</h2><div class="sw" id="sw"></div><div class="seg" style="margin-top:10px"><button class="btn" id="btodas">Ligar todas as cores</button></div>
-      <p class="note">As cores ligadas entram nos efeitos, na ordem. Nos "alternados" as duas primeiras ligadas se revezam.</p></section>
-    <section class="card"><h2>Random</h2>
-      <div class="seg"><button class="btn" id="rnd" aria-pressed="false">Sorteio de efeitos e cores</button></div>
-      <label class="sl" style="margin-top:12px">Trocar a cada<output id="o_rint"></output><input type="range" id="rint" min="3" max="30" value="8"></label>
-    </section>
-    <section class="card"><h2>Memórias</h2>
-      <div class="seg" style="margin-bottom:10px"><button class="btn" id="rec" aria-pressed="false">● REC</button></div>
-      <div class="mem" id="mem"></div>
-      <p class="note" id="memTxt">Toque em REC e depois num número para gravar. Toque no número para usar.</p>
-    </section>
-  </div>
-
-  <div id="t_fixa" class="grid" hidden>
-    <section class="card"><h2>Cor fixa</h2><div class="sw" id="sw2"></div>
-      <div class="seg" style="margin-top:12px"><button class="btn" id="bliga">Ligar</button><button class="btn" id="bdesl">Desligar</button><button class="btn" id="bacorda">Acordar faróis</button></div>
-      <p class="note">Ou escolha qualquer cor:</p><input type="color" id="cfix" value="#ff0000" aria-label="Escolher cor">
-    </section>
-    <section class="card"><h2>Brilho</h2><label class="sl">Brilho do strobo<output id="o_bri2"></output><input type="range" id="bri2" min="0" max="100" step="5" value="100"></label></section>
   </div>
 
   <div id="t_fab" class="grid" hidden>
-    <section class="card"><h2>Explorador de efeitos de fábrica</h2>
-      <div class="code"><button class="btn" id="cmenos" aria-label="Código anterior">◀</button><b id="ccod">00</b><button class="btn" id="cmais" aria-label="Próximo código">▶</button><button class="btn" id="cenv">Enviar</button></div>
-      <div class="seg"><button class="btn" id="cvar" aria-pressed="false">Testar um por um (4 s cada)</button><button class="btn big" id="cusar">Usar como cor firme</button><button class="btn big" id="cuseq">Usar na Sequência</button></div>
-      <p class="note" id="cusado"></p>
-      <label class="sl" style="margin-top:14px">Ajuste 1 (byte 2; o app usa 25)<output id="o_p1"></output><input type="range" id="p1" min="0" max="255" value="25"></label>
-      <label class="sl">Ajuste 2 (byte 3; o app usa 1)<output id="o_p2"></output><input type="range" id="p2" min="0" max="3" value="1"></label>
-      <p class="note">Olhe o strobo e dê um nome ao que ele está fazendo neste código. A cor usada é a da aba Cor fixa.</p>
-      <input type="text" id="cnome" placeholder="Ex.: estrobo rápido, corrida, nada" aria-label="Nome do efeito deste código">
+    <section class="card"><h2>Efeitos da Stetsom</h2>
+      <p class="note" style="margin-top:0">Efeitos que vêm gravados na central. Troque o código e olhe o strobo.</p>
+      <div class="code"><button class="btn" id="cmenos" aria-label="Efeito anterior">◀</button><b id="ccod">00</b><button class="btn" id="cmais" aria-label="Próximo efeito">▶</button><button class="btn" id="cenv">Enviar</button></div>
+      <div class="seg"><button class="btn" id="cvar" aria-pressed="false">Passar um por um (4 s cada)</button></div>
+      <p class="note">Cor do efeito:</p><div class="sw" id="sw2"></div>
+      <p class="note">Dê um nome ao que ele faz neste código:</p>
+      <input type="text" id="cnome" placeholder="Ex.: sequência, estrobo rápido, nada" aria-label="Nome do efeito deste código">
     </section>
-    <section class="card"><h2>Efeitos já nomeados</h2><ul class="names" id="nomes"></ul>
-      <button class="btn" id="cpnomes">Copiar lista</button>
-      <div class="seg" style="margin-top:14px"><button class="btn big" id="bfarol">Teste farol separado (10)</button></div>
-      <div class="seg" style="margin-top:8px"><button class="btn" id="bteste">Teste automático de comandos (12)</button></div>
-      <p id="tnum" style="font:800 56px/1 'Saira Condensed',sans-serif;text-align:center;margin:12px 0 0" hidden></p></section>
+    <section class="card"><h2>Efeitos que você nomeou</h2><ul class="names" id="nomes"></ul>
+      <p class="note">Toque num deles para ligar.</p></section>
   </div>
 
-  <p class="note">Atenção: luzes piscando rápido podem incomodar quem tem sensibilidade à luz. No iPhone, abra este site pelo app <b>Bluefy</b>.</p>
+  <p class="note">No iPhone, abra este site pelo app <b>Bluefy</b>.</p>
   <details class="card" style="margin-top:16px"><summary><b>Registro Bluetooth</b> (para mandar ao Claude se algo der errado)</summary>
     <div class="seg" style="margin:10px 0"><button class="btn" id="cplog">Copiar registro</button></div><pre id="log"></pre></details>
   <details class="card" style="margin-top:12px"><summary><b>Histórico</b></summary><ul>
-    <li><b>09/12/2026 · v2.1</b> — Botão Modo sequencial no topo: na 1ª vez passa pelos efeitos da central e você toca em "É esse!" no que faz a sequência; depois liga direto.</li>
-    <li><b>09/12/2026 · v2.0</b> — Botão Microfone LIGADO/DESLIGADO no topo: liga e desliga o do celular e o da central juntos e fica gravado.</li>
-    <li><b>09/12/2026 · v1.9</b> — Efeitos de Sequência usando um efeito da própria central (padrão 0F) com a cor girando no arco-íris; botão "Usar na Sequência" no explorador.</li>
-    <li><b>09/12/2026 · v1.8</b> — Microfone do celular só com o grave (40–110 Hz) e ignorando a voz.</li>
-    <li><b>09/12/2026 · v1.7</b> — Piscar mais lento (velocidade padrão 3, vai até bem lento) e efeitos Na batida: pelo microfone do celular ou pelo microfone da central, com a cor do degradê mudando.</li>
-    <li><b>09/12/2026 · v1.6</b> — Teste para achar o comando de farol separado (para os efeitos em sequência).</li>
-    <li><b>09/12/2026 · v1.5</b> — Botões claros para os dois microfones: do celular (liga/desliga) e da central (0 = desligado).</li>
-    <li><b>09/12/2026 · v1.4</b> — Resposta da central em 0 (treme menos) e botão para escolher, nos Efeitos de fábrica, o código que deixa a luz firme.</li>
-    <li><b>09/12/2026 · v1.3</b> — Pisca mais natural: flash padrão 120 ms, ritmo compensando o tempo do Bluetooth, brilho 100% ao conectar, todas as cores ligadas, ajuste "Resposta da central".</li>
-    <li><b>09/12/2026 · v1.2</b> — Mais 14 efeitos: degradê com apagão, pisca crescente, cometa, strobo pesado, rajada tripla, explosão, batimento, oceano, pôr do sol, Brasil, fogo, neon, polícia EUA e festa.</li>
-    <li><b>09/12/2026 · v1.1</b> — Grupo novo "Pisca com transição": 7 efeitos que piscam com a cor mudando aos poucos + ajuste de suavidade.</li>
-    <li><b>09/12/2026 · v1.0</b> — Motor novo: cada piscada sempre chega ao strobo (antes o "apagar" passava na frente da cor). 12 efeitos da tabela AJK Rítmico 3.0 + 10 criados, todos trocando de cor. Modo Áudio: cada batida = uma piscada de cor nova.</li>
-    <li><b>09/12/2026 · v0.9</b> — Achado o comando que acorda os faróis (01 02): faróis acendem pelo site.</li>
-    <li><b>09/12/2026 · v0.3–0.8</b> — Site próprio (GitHub Pages), conexão no Bluefy, sequência igual ao app, testes.</li>
-    <li><b>08/12/2026 · v0.1</b> — Simulação com 4 faróis, efeitos estilo AJK.</li></ul></details>
+    <li><b>10/12/2026 · v3.0</b> — Site simplificado: um único efeito, arco-íris aceso sem piscar, com botão grande Ligar/Desligar, velocidade, brilho e microfone. Aba Efeitos da Stetsom mantida. Demais efeitos removidos.</li>
+    <li><b>09/12/2026 · v1.0–v2.1</b> — 47 efeitos, motor sem perder piscadas, microfone só grave, modo sequencial, testes de comandos.</li>
+    <li><b>09/12/2026 · v0.9</b> — Achado o comando que acorda os faróis (01 02).</li>
+    <li><b>09/12/2026 · v0.2–0.8</b> — Comandos Bluetooth decifrados, site próprio (GitHub Pages), conexão no Bluefy.</li>
+    <li><b>08/12/2026 · v0.1</b> — Simulação com 4 faróis.</li></ul></details>
 </main>
 
 <script>
 {
-const VERSAO='v2.1';
+const VERSAO='v3.0';
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSAO;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const CORES=[['Vermelho','#ff0000'],['Verde','#00ff00'],['Azul','#0000ff'],['Branco','#ffffff'],['Ciano','#00ffff'],['Rosa','#ff00ff'],['Amarelo','#ffff00'],['Laranja','#ff6200']];
 const hex2=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
 function hue(h){h=((h%360)+360)%360;const f=n=>{const k=(n+h/60)%6;return Math.round(255*(1-Math.max(0,Math.min(k,4-k,1))))};return [f(5),f(3),f(1)]}
-const esc=(c,k)=>c.map(v=>Math.round(v*k));
-const rnd=(a,b)=>a+Math.random()*(b-a);
-const pick=a=>a[Math.floor(Math.random()*a.length)];
 
-const S={aba:'site',fx:'degrade',mseq:15,tr:14,m13:1,m14:1,m17:1,mc:12,senc:25,modo:'auto',cores:[1,1,1,1,1,1,1,1],vel:3,dur:120,bri:100,bpm:128,sens:2,mus:false,rnd:false,rint:8,fixa:'#ff0000',cod:0,p1:0,p2:1};
-const KEY='strobo-str04-v2';
-let mem=Array(7).fill(null),nomes={},rec=false;
-try{S.micOn=localStorage.getItem(KEY+'-mic')==='1';const q=JSON.parse(localStorage.getItem(KEY+'-seq')||'null');if(q){S.mseq=q.c;S.seqOk=1}}catch(e){S.micOn=false}
-try{const m=JSON.parse(localStorage.getItem(KEY+'-mem')||'null');if(Array.isArray(m)&&m.length===7)mem=m}catch(e){}
-try{nomes=JSON.parse(localStorage.getItem(KEY+'-nomes')||'{}')||{}}catch(e){}
-try{const s=JSON.parse(localStorage.getItem(KEY+'-st')||'null');if(s&&Date.now()-s.t<3*3600e3){delete s.S.micOn;Object.assign(S,s.S)}}catch(e){}
-function save(){try{localStorage.setItem(KEY+'-mic',S.micOn?'1':'0');if(S.seqOk)localStorage.setItem(KEY+'-seq',JSON.stringify({c:S.mseq}));localStorage.setItem(KEY+'-st',JSON.stringify({t:Date.now(),S}));localStorage.setItem(KEY+'-mem',JSON.stringify(mem));localStorage.setItem(KEY+'-nomes',JSON.stringify(nomes))}catch(e){}}
+const S={aba:'arco',on:true,vel:4,bri:100,senc:25,fixa:'#ff0000',cod:0};
+const KEY='strobo-str04-v3';
+let nomes={};
+try{nomes=JSON.parse(localStorage.getItem('strobo-str04-v2-nomes')||'{}')||{}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY+'-st')||'null');if(s&&Date.now()-s.t<3*3600e3)Object.assign(S,s.S)}catch(e){}
+try{S.micOn=localStorage.getItem('strobo-str04-v2-mic')==='1'}catch(e){S.micOn=false}
+function save(){try{localStorage.setItem(KEY+'-st',JSON.stringify({t:Date.now(),S}));localStorage.setItem('strobo-str04-v2-mic',S.micOn?'1':'0');localStorage.setItem('strobo-str04-v2-nomes',JSON.stringify(nomes))}catch(e){}}
 
-/* ---------- efeitos: cada passo = [cor ou null, tempo em ms] ---------- */
-const cs=()=>{const a=CORES.filter((c,i)=>S.cores[i]).map(c=>hex2(c[1]));return a.length?a:[[255,255,255]]};
-const D=()=>S.dur;                       // tempo aceso do flash
-const G=ms=>ms*Math.pow(5/S.vel,1.3);                  // pausa, escalada pela velocidade
-const AB=()=>{const a=cs();return [a[0],a[1]||(a[0].join()==='255,255,255'?[255,0,0]:[255,255,255])]};
-function mistura(t){const a=cs();if(a.length<2)return a[0];const n=a.length,x=((t%n)+n)%n,i=Math.floor(x),f=x-i,p=a[i],q=a[(i+1)%n];const e=f*f*(3-2*f);return p.map((v,k)=>Math.round(v+(q[k]-v)*e))}
-function* flashes(c,n,gap){for(let k=0;k<n;k++){yield [c,D()];yield [null,G(gap)]}}
-function* fade(a,b,passos,ms){for(let k=0;k<=passos;k++){const t=k/passos;yield [a.map((v,i)=>Math.round(v+(b[i]-v)*t)),G(ms)]}}
-const FX=[
- // ---- sequência da central ----
- ['S','seqArco','Sequência arco-íris','efeito da central com a cor girando no arco-íris',function*(){let h=0;for(;;){yield [hue(h),G(500)];h+=25}}],
- ['S','seqCores','Sequência cores AJK','efeito da central trocando pelas cores ligadas',function*(){let i=0;for(;;){const a=cs();yield [a[i++%a.length],G(1600)]}}],
- // ---- na batida ----
- ['B','batCel','Batida pelo celular','microfone do iPhone: cada batida uma piscada, cor desliza',function*(){for(;;)yield [null,100]}],
- ['B','batCentral','Batida pela central','microfone da central pisca no som; o site desliza a cor',function*(){let t=0;for(;;){yield [mistura(t),G(220)];t+=0.6/S.tr}}],
- // ---- transição ----
- ['T','degrade','Pisca degradê','pisca e passa pelas cores escolhidas aos poucos',function*(){let t=0;for(;;){yield [mistura(t),D()];yield [null,G(240)];t+=1/S.tr}}],
- ['T','degradeArco','Pisca arco-íris suave','pisca e gira o arco-íris devagar',function*(){let h=0;for(;;){yield [hue(h),D()];yield [null,G(240)];h+=360/(S.tr*4)}}],
- ['T','degradeRapido','Rápido degradê','pisca rápido, cor muda devagar',function*(){let t=0;for(;;){yield [mistura(t),D()];yield [null,G(80)];t+=1/(S.tr*3)}}],
- ['T','degradeDupla','Duplo degradê','batida dupla com transição',function*(){let t=0;for(;;){const c=mistura(t);yield [c,D()];yield [null,G(90)];yield [c,D()];yield [null,G(420)];t+=1/S.tr}}],
- ['T','degradeRajada','Rajada degradê','rajadas de 4, cor desliza',function*(){let t=0;for(;;){for(let k=0;k<4;k++){yield [mistura(t),D()];yield [null,G(60)];t+=1/(S.tr*2)}yield [null,G(450)]}}],
- ['T','brilhoPisca','Brilho + pisca','fundo aceso mudando de cor e flashes fortes',function*(){let t=0;for(;;){const c=mistura(t);yield [c,D()];yield [esc(c,.18),G(280)];t+=1/S.tr}}],
- ['T','ondaPisca','Onda','acelera e desacelera com a cor deslizando',function*(){let t=0;for(;;){for(const g of [420,300,200,130,90,60,90,130,200,300]){yield [mistura(t),D()];yield [null,G(g)];t+=1/S.tr}}}],
- // ---- mais ----
- ['X','degApagao','Degradê com apagão','pisca deslizando a cor e dá um apagão a cada 8',function*(){let t=0;for(;;){for(let k=0;k<8;k++){yield [mistura(t),D()];yield [null,G(150)];t+=1/S.tr}yield [null,G(900)]}}],
- ['X','crescente','Pisca crescente','cada rajada vai ficando mais forte',function*(){let t=0;for(;;){for(const k of [.15,.3,.5,.75,1]){yield [esc(mistura(t),k),D()+20];yield [null,G(120)]}yield [null,G(500)];t+=2/S.tr}}],
- ['X','cometa','Cometa','flash forte com rastro que some, cor desliza',function*(){let t=0;for(;;){const c=mistura(t);yield [c,D()];for(const k of [.5,.28,.12]){yield [esc(c,k),G(60)]}yield [null,G(300)];t+=1/S.tr}}],
- ['X','pesado','Strobo pesado','branco forte intercalado com cor',function*(){let i=0;for(;;){const a=cs();for(let k=0;k<6;k++){yield [[255,255,255],D()];yield [null,G(45)]}yield [a[i++%a.length],D()*3];yield [null,G(160)]}}],
- ['X','tripla','Rajada tripla','3 rajadas de 3, cada uma de uma cor',function*(){let i=0;for(;;){const a=cs();for(let r=0;r<3;r++){const c=a[i++%a.length];yield* flashes(c,3,55);yield [null,G(150)]}yield [null,G(600)]}}],
- ['X','explosao','Explosão','acelera até estourar e apaga',function*(){let i=0;for(;;){const a=cs();for(const g of [380,260,170,110,70,45,45,45,45]){yield [a[i++%a.length],D()];yield [null,G(g)]}yield [[255,255,255],D()*4];yield* fade([255,255,255],[0,0,0],5,60);yield [null,G(900)]}}],
- ['X','batimento','Batimento','pulsa como coração (tum-tum)',function*(){let i=0;for(;;){const a=cs(),c=a[i++%a.length];yield [c,D()+40];yield [esc(c,.2),G(110)];yield [c,D()+40];yield* fade(esc(c,.5),[0,0,0],4,70);yield [null,G(700)]}}],
- ['X','oceano','Oceano','azul, ciano e verde em ondas suaves',function*(){const o=[[0,40,255],[0,200,255],[0,255,140],[0,120,255]];let i=0;for(;;){yield* fade(o[i%4],o[(i+1)%4],10,90);i++}}],
- ['X','porsol','Pôr do sol','laranja, rosa e vermelho suaves',function*(){const o=[[255,90,0],[255,20,120],[255,0,0],[255,170,0]];let i=0;for(;;){yield* fade(o[i%4],o[(i+1)%4],10,90);i++}}],
- ['X','brasil','Brasil','verde, amarelo e azul piscando',function*(){const o=[[0,255,0],[255,230,0],[0,40,255]];let i=0;for(;;){yield* flashes(o[i++%3],3,70);yield [null,G(260)]}}],
- ['X','fogo','Fogo','chama tremendo em vermelho e laranja',function*(){for(;;){const c=pick([[255,30,0],[255,80,0],[255,140,0],[255,0,0]]);yield [esc(c,rnd(.35,1)),G(rnd(40,140))]}}],
- ['X','neon','Neon','rosa e ciano alternando com brilho',function*(){let i=0;for(;;){const c=i++%2?[0,255,255]:[255,0,255];yield [c,D()];yield [esc(c,.25),G(200)];yield [c,D()];yield [null,G(220)]}}],
- ['X','policiaeua','Polícia EUA','vermelho, azul e branco rápidos',function*(){for(;;){yield* flashes([255,0,0],4,45);yield* flashes([0,0,255],4,45);yield [[255,255,255],D()];yield [null,G(200)]}}],
- ['X','festa','Festa','padrões e cores sorteados',function*(){for(;;){const c=hue(rnd(0,360)),m=Math.floor(rnd(0,4));if(m===0)yield* flashes(c,Math.floor(rnd(2,7)),50);else if(m===1){yield* fade([0,0,0],c,5,60);yield* fade(c,[0,0,0],5,60)}else if(m===2){yield [c,D()];yield [null,G(90)];yield [hue(rnd(0,360)),D()]}else yield [c,D()*3];yield [null,G(rnd(120,500))]}}],
- // ---- AJK ----
- ['A','pisca','Pisca trocando cor','cada piscada uma cor',function*(){let i=0;for(;;){const a=cs();yield [a[i++%a.length],D()];yield [null,G(260)]}}],
- ['A','trocalenta','Troca lenta','cor acesa, troca devagar',function*(){let i=0;for(;;){const a=cs();yield [a[i++%a.length],G(1500)]}}],
- ['A','lento','Strobo lento','flash lento, troca a cada 4',function*(){let i=0;for(;;){const a=cs();yield* flashes(a[i++%a.length],4,650)}}],
- ['A','lentoalt','Strobo lento alternado','2 cores se revezando',function*(){let i=0;for(;;){yield [AB()[i++%2],D()];yield [null,G(650)]}}],
- ['A','rapido','Strobo rápido','flash rápido, troca a cada 8',function*(){let i=0;for(;;){const a=cs();yield* flashes(a[i++%a.length],8,90)}}],
- ['A','rapidoalt','Strobo rápido alternado','2 cores rápidas',function*(){let i=0;for(;;){yield [AB()[i++%2],D()];yield [null,G(90)]}}],
- ['A','safety','Safety car','3 piscadas cada cor',function*(){let i=0;for(;;){const [a,b]=AB();yield* flashes(i%2?b:a,3,70);yield [null,G(180)];i++}}],
- ['A','especial','Strobo especial','rajada de 4 e pausa',function*(){let i=0;for(;;){const a=cs();yield* flashes(a[i++%a.length],4,60);yield [null,G(520)]}}],
- ['A','especialalt','Strobo especial alternado','rajadas trocando a cor',function*(){let i=0;for(;;){const [a,b]=AB();yield* flashes(i++%2?b:a,4,60);yield [null,G(380)]}}],
- ['A','fadefx','Fade','acende e apaga suave',function*(){let i=0;for(;;){const a=cs(),c=a[i++%a.length];yield* fade([0,0,0],c,8,70);yield* fade(c,[0,0,0],8,70);yield [null,G(200)]}}],
- ['A','fadealt','Fade alternado','uma cor vira a outra',function*(){let i=0;for(;;){const a=cs(),x=a[i%a.length],y=a[(i+1)%a.length];i++;yield* fade(x,y,10,80);yield [y,G(400)]}}],
- ['A','direto','Ligado direto','cor fixa',function*(){for(;;){yield [cs()[0],500]}}],
- // ---- criados ----
- ['N','arco','Arco-íris pisca','cada piscada um tom do arco-íris',function*(){let h=0;for(;;){yield [hue(h),D()];yield [null,G(240)];h+=35}}],
- ['N','dupla','Batida dupla','pisca 2x e troca a cor',function*(){let i=0;for(;;){const a=cs(),c=a[i++%a.length];yield [c,D()];yield [null,G(90)];yield [c,D()];yield [null,G(480)]}}],
- ['N','tricor','Tri-cor','3 piscadas, 3 cores',function*(){let i=0;for(;;){const a=cs();for(let k=0;k<3;k++){yield [a[i++%a.length],D()];yield [null,G(80)]}yield [null,G(450)]}}],
- ['N','metralha','Metralhadora','10 piscadas rápidas coloridas',function*(){let i=0;for(;;){const a=cs();for(let k=0;k<10;k++){yield [a[i++%a.length],D()];yield [null,G(45)]}yield [null,G(700)]}}],
- ['N','disco','Disco','cor e ritmo aleatórios',function*(){for(;;){yield [pick(cs()),D()];yield [null,G(rnd(70,380))]}}],
- ['N','relampago','Relâmpago','rajadas brancas aleatórias',function*(){for(;;){const n=1+Math.floor(rnd(0,3));for(let k=0;k<n;k++){yield [[255,255,255],D()];yield [null,rnd(40,110)]}yield [null,G(rnd(300,1800))]}}],
- ['N','sirene','Sirene','vermelho e azul de polícia',function*(){for(;;){yield* flashes([255,0,0],2,60);yield [null,G(120)];yield* flashes([0,0,255],2,60);yield [null,G(120)]}}],
- ['N','respira','Respiração arco-íris','fade com a cor mudando',function*(){let h=0;for(;;){const c=hue(h);yield* fade([0,0,0],c,8,80);yield* fade(c,[0,0,0],8,80);h+=50}}],
- ['N','pulsa','Pulso','pisca forte e some devagar',function*(){let i=0;for(;;){const a=cs(),c=a[i++%a.length];yield [c,D()+40];yield* fade(esc(c,.6),[0,0,0],5,60);yield [null,G(350)]}}],
- ['N','escada','Escada de cores','acelera e desacelera',function*(){let i=0;for(;;){for(const g of [500,350,240,160,100,70,50,70,100,160,240,350]){const a=cs();yield [a[i++%a.length],D()];yield [null,G(g)]}}}],
-];
-const FXK=Object.fromEntries(FX.map(f=>[f[1],f]));
-if(!FXK[S.fx])S.fx='degrade';if(!S.tr)S.tr=14;
-if(S.mseq==null)S.mseq=15;
-if(!S.m17){S.m17=1;S.vel=3;if(!S.senc)S.senc=25}
-if(!S.m14){S.m14=1;S.p1=0;S.mc=12}
-if(!S.m13){S.m13=1;S.dur=120;S.bri=100;S.cores=[1,1,1,1,1,1,1,1];S.rnd=false}
-
-/* ---------- Bluetooth ---------- */
+/* ---------- Bluetooth (protocolo em CLAUDE.md) ---------- */
 const U=n=>'0000'+n.toString(16).padStart(4,'0')+'-0000-1000-8000-00805f9b34fb';
 const SVCS=[0x0427,0xfff0,0xffe0].map(U);
 const errTxt=e=>{if(!e)return 'erro sem descrição';if(typeof e==='string')return e;const t=[e.name,e.message].filter(Boolean).join(': ');if(t)return t;try{return JSON.stringify(e)}catch(z){return String(e)}};
-const B={dev:null,c1:null,c3:null,c4:null,ok:false,recusou:false,last:'',logs:[],st9:'',vivo:0};
+const B={dev:null,c1:null,c3:null,ok:false,recusou:false,last:'',logs:[],st9:'',vivo:0,cfg:null};
 const hx=a=>[...a].map(v=>v.toString(16).padStart(2,'0')).join(' ');
 function log(t){const d=new Date();B.logs.push(d.toTimeString().slice(0,8)+'.'+String(d.getMilliseconds()).padStart(3,'0')+' '+t);if(B.logs.length>400)B.logs.shift();$('log').textContent=B.logs.slice(-100).join('\n')}
 function status(t,c){$('st').textContent=t;$('dot').className='dot'+(c?' '+c:'')}
@@ -275,7 +156,8 @@ function wr(ch,arr,tag){pend++;const d=new Uint8Array(arr);
   const p=chain.then(async()=>{if(!ch||!B.dev)return;ultEnvio=performance.now();try{await (ch.writeValueWithResponse?ch.writeValueWithResponse(d):ch.writeValue(d));if(tag)log('→ '+tag+' '+hx(d))}catch(e){log('ERRO ao enviar: '+errTxt(e))}}).finally(()=>pend--);
   chain=p.catch(()=>{});return p}
 const q3=(arr,tag='FFF3')=>wr(B.c3,P9(arr),tag);
-function frame1(mode,rgb,p1,p2){const t=(B.cfg?[...B.cfg]:[7,0x0c,0x19,0x01,0,0,0,0,0,0xff,0,0,0,0,0xff]);t[0]=7;t[1]=mode;t[2]=p1!=null?p1:(S.micOn?S.senc:0);t[3]=p2!=null?p2:S.p2;t[5]=rgb[0];t[6]=rgb[1];t[7]=rgb[2];return [...t]}
+// quadro FFF1: 07 MODO MIC 01 00 R G B 00 FF 00 00 00 00 FF  (byte 2 = sensibilidade do microfone da central; 0 = desligado)
+function frame1(mode,rgb,b2){const t=(B.cfg?[...B.cfg]:[7,0x0c,0,1,0,0,0,0,0,0xff,0,0,0,0,0xff]);t[0]=7;t[1]=mode;t[2]=b2!=null?b2:(S.micOn?S.senc:0);t[3]=1;t[5]=rgb[0];t[6]=rgb[1];t[7]=rgb[2];return t}
 function onNotify(ev){const v=ev.target.value,b=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);
   if(b[0]===0x09){const t='Status: '+hx(b.slice(1,9));if(t!==B.st9){B.st9=t;log(t)}return}
   log('← '+hx(b));
@@ -283,19 +165,18 @@ function onNotify(ev){const v=ev.target.value,b=new Uint8Array(v.buffer,v.byteOf
   else if(b[0]===0x07&&b.length>=15)B.cfg=[...b.slice(0,15)]}
 function aoEntrar(){if(B.ok)return;B.ok=true;status('Conectado: '+(B.dev.name||'strobo'),'on');
   q3([7,0x0d]);for(let i=0;i<4;i++)q3([7,0x09],'');q3([7,0x07]);q3([0x01,0x02],'FFF3 acordar');q3([0x02,S.bri],'FFF3 brilho');q3([7,0x09],'');
-  B.vivo=setInterval(()=>{if(B.ok&&pend===0&&!testando&&performance.now()-ultEnvio>2500)q3([7,0x09],'')},3000);B.last=''}
+  B.vivo=setInterval(()=>{if(B.ok&&pend===0&&performance.now()-ultEnvio>2500)q3([7,0x09],'')},3000);B.last=''}
 async function conectar(todos){
   if(!navigator.bluetooth){status('Este navegador não tem Bluetooth. No iPhone, abra este site no app Bluefy.','wait');return}
   try{status('Procurando o strobo…','wait');
     const dev=await navigator.bluetooth.requestDevice(todos?{acceptAllDevices:true,optionalServices:SVCS}:{filters:[{namePrefix:'Strobo'}],optionalServices:SVCS});
     B.dev=dev;B.ok=false;B.recusou=false;B.cfg=null;
-    dev.addEventListener('gattserverdisconnected',()=>{B.ok=false;clearInterval(B.vivo);B.st9='';B.c1=B.c3=B.c4=null;status('Desconectado — mostrando só na tela');$('bcon').textContent='Conectar strobo';log('desconectado')});
+    dev.addEventListener('gattserverdisconnected',()=>{B.ok=false;clearInterval(B.vivo);B.st9='';B.c1=B.c3=null;status('Desconectado — mostrando só na tela');$('bcon').textContent='Conectar strobo';log('desconectado')});
     status('Conectando em '+(dev.name||'aparelho')+'…','wait');log('conectando '+(dev.name||''));
     const g=await dev.gatt.connect();let svc=null;
     for(const u of SVCS){try{svc=await g.getPrimaryService(u);log('serviço '+u);break}catch(e){log('sem serviço '+u.slice(4,8))}}
     if(!svc)throw new Error('serviço do strobo não encontrado');
     B.c1=await svc.getCharacteristic(U(0xfff1));B.c3=await svc.getCharacteristic(U(0xfff3));const c2=await svc.getCharacteristic(U(0xfff2));
-    try{B.c4=await svc.getCharacteristic(U(0xfff4))}catch(e){}
     c2.addEventListener('characteristicvaluechanged',onNotify);await c2.startNotifications();log('características ok');
     $('bcon').textContent='Desconectar';status('Entrando com a senha…','wait');
     await sleep(1000);q3([7,0x0c,0x31,0x32,0x33,0x34]);
@@ -315,133 +196,64 @@ function paint(c){const b=S.bri/100,cc=c&&c.map(v=>Math.round(v*b)),k=cc?cc.join
     o.l.style.background=`radial-gradient(circle,${css(cc,1)} 0,${css(cc,.8)} 45%,${css(cc,.15)} 100%)`;
     o.i.forEach(e=>e.style.background=`radial-gradient(circle,#fff 0,${css(cc,1)} 65%)`);o.f.style.boxShadow=BASE+`,0 0 70px 14px ${css(cc,.55)}`}}
 
-/* ---------- motor: cada passo espera o strobo confirmar ---------- */
-let dbg=0;async function mostra(c,ms){paint(c);const k=c?c.join():'0,0,0';const t0=performance.now();
-  if(k!==B.last){B.last=k;if(B.ok){const sq=FXK[S.fx][0]==='S';const f=frame1(sq?S.mseq:S.mc,c||[0,0,0],sq?25:null);await wr(B.c1,f,dbg>0?'FFF1':'');if(dbg>0)dbg--}else await sleep(45)}
-  const resto=ms-(performance.now()-t0);if(resto>0)await sleep(resto)}
-let it=null,itK='',beatPend=0,lastBeat=-1e4,nextBeat=performance.now(),beatN=0,testando=false,ai=0;
-function beat(){beatPend=1;lastBeat=performance.now();beatN++}
-let at=0;function corAudio(){const f=S.fx;if(f==='batCel'){at+=1/S.tr;return mistura(at)}if(f==='degradeArco')return hue((at+=360/(S.tr*4)));if(FXK[f][0]==='T'){at+=1/S.tr;return mistura(at)}if(f==='arco'||f==='respira')return hue((ai++)*40);if(f==='disco')return pick(cs());if(f==='sirene')return ai++%2?[0,0,255]:[255,0,0];if(f==='relampago')return [255,255,255];
-  if(/alt|safety/.test(f)){const [a,b]=AB();return ai++%2?b:a}const a=cs();return a[ai++%a.length]}
-async function motor(){for(;;){
+/* ---------- arco-íris aceso: cada passo espera o strobo confirmar ---------- */
+const volta=()=>[60,40,28,20,14,10,7,5,3.5,2.5][S.vel-1]*1000;  // segundos por volta do arco-íris
+async function motor(){let h=0,ant=performance.now();for(;;){
   try{
-    if(S.aba!=='site'||testando){await sleep(80);continue}
-    if(S.modo==='audio'){if(!beatPend){await mostra(null,15);continue}beatPend=0;const c=corAudio();await mostra(c,D());
-      if(S.fx==='dupla'||S.fx==='safety'){await mostra(null,G(70));await mostra(c,D())}await mostra(null,10);continue}
-    const k=S.fx;if(k!==itK||!it){itK=k;it=FXK[k][4]()}
-    const [c,ms]=it.next().value;await mostra(c,ms);
-  }catch(e){log('erro no efeito: '+errTxt(e));await sleep(200)}}}
+    if(S.aba!=='arco'){await sleep(100);ant=performance.now();continue}
+    const now=performance.now();h=(h+360*(now-ant)/volta())%360;ant=now;
+    const c=S.on?hue(h):[0,0,0];paint(S.on?c:null);const k=c.join()+'|'+(S.micOn?S.senc:0);
+    if(k!==B.last){B.last=k;if(B.ok)await wr(B.c1,frame1(0x0c,c),'');else await sleep(60)}else await sleep(S.on?30:150);
+  }catch(e){log('erro: '+errTxt(e));await sleep(300)}}}
 
-/* ---------- microfone e batida ---------- */
+/* ---------- efeitos da Stetsom ---------- */
+let varT=0;
+function enviaCod(){paint(null);B.last='';if(B.ok)wr(B.c1,frame1(S.cod,hex2(S.fixa),25),'FFF1');$('cnome').value=nomes[S.cod]||''}
+setInterval(()=>{if(S.aba==='fab'&&varT){S.cod=(S.cod+1)&0x3f;enviaCod();render()}},4000);
+
+/* ---------- microfone do celular (escuta só o grave; usado só para mostrar) ---------- */
 let mic=null;
-function micTick(now){const {an,buf,ac}=mic;an.getByteFrequencyData(buf);const bin=ac.sampleRate/an.fftSize;
-  const med=(f0,f1)=>{const a=Math.max(1,Math.round(f0/bin)),b=Math.max(a,Math.round(f1/bin));let s=0;for(let i=a;i<=b;i++)s+=buf[i];return s/(b-a+1)/255};
-  const g=med(40,110),v=med(300,2500);mic.avg=mic.avg*.97+g*.03;const th=S.sens==2?1.3:1.6;
-  const sobe=g-(mic.ant||0);mic.ant=g;mic.nv=g;
-  if(g>.2&&g>mic.avg*th&&sobe>.035&&g>v*1.35&&now-mic.last>180){mic.last=now;beat()}}
-async function ligarMic(){if(mic)return;
-  try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    const ac=new (window.AudioContext||window.webkitAudioContext)();const an=ac.createAnalyser();an.fftSize=4096;an.smoothingTimeConstant=.2;ac.createMediaStreamSource(st).connect(an);
-    mic={st,ac,an,buf:new Uint8Array(an.frequencyBinCount),avg:0,last:0};S.mus=false;S.modo='audio';$('micTxt').textContent='Microfone ligado com filtro só de GRAVE (40–110 Hz): voz não faz piscar.';render()}
-  catch(e){$('micTxt').textContent='O navegador não liberou o microfone ('+errTxt(e)+'). Use Música simulada ou Bater.'}}
-let rndT=performance.now(),varT=0,lastCmd=0;
-function pickRandom(){S.fx=pick(FX.filter(f=>f[1]!==S.fx&&f[1]!=='direto'))[1];const idx=[0,1,2,3,4,5,6,7].sort(()=>Math.random()-.5).slice(0,2+Math.floor(Math.random()*3));S.cores=CORES.map((c,i)=>idx.includes(i)?1:0);render()}
-function tick(now){
-  if(mic)micTick(now);
-  if(S.mus&&now>=nextBeat){beat();nextBeat+=60000/S.bpm;if(nextBeat<now)nextBeat=now+60000/S.bpm}
-  if(S.rnd&&S.aba==='site'&&now-rndT>=S.rint*1000){rndT=now;pickRandom()}
-  if(S.aba==='fab'&&varT&&now-varT>=4000){varT=now;S.cod=(S.cod+1)&0x3f;enviaCod();render()}
-  $('beat').classList.toggle('on',now-lastBeat<90);
-  if(now-lastCmd>300){lastCmd=now;$('cmd').textContent=B.ok?'Mandando para o strobo':'Só na tela'}
-  requestAnimationFrame(tick)}
-
-/* ---------- cor fixa, explorador e teste ---------- */
-function enviaFixa(){paint(hex2(S.fixa));B.last='';if(B.ok)wr(B.c1,frame1(S.mc,hex2(S.fixa)),'FFF1')}
-function enviaCod(){paint(null);B.last='';if(B.ok)wr(B.c1,frame1(S.cod,hex2(S.fixa),25,S.p2),'FFF1');$('cnome').value=nomes[S.cod]||''}
-const RED=()=>frame1(0x0c,[255,0,0]);const fxb=(i,v)=>{const f=RED();f[i]=v;return f};
-const TESTES=[['FFF4 recebe o quadro vermelho',()=>wr(B.c4,RED(),'FFF4')],['FFF4 recebe 01',()=>wr(B.c4,[1],'FFF4')],['Quadro com 1º byte 01',()=>wr(B.c1,fxb(0,1),'FFF1')],['Quadro com 1º byte 03',()=>wr(B.c1,fxb(0,3),'FFF1')],['Quadro com 1º byte 0F',()=>wr(B.c1,fxb(0,0x0f),'FFF1')],['Quadro com byte 4 = 02',()=>wr(B.c1,fxb(4,2),'FFF1')],['Quadro com byte 8 = 02',()=>wr(B.c1,fxb(8,2),'FFF1')],['FFF3 01 01',()=>q3([1,1])],['FFF3 01 02',()=>q3([1,2])],['FFF3 08 02',()=>q3([8,2])],['FFF3 07 0B',()=>q3([7,0x0b])],['FFF3 07 0A',()=>q3([7,0x0a])]];
-const TFAROL=[[9,0x01],[14,0x01],[9,0x05],[10,0x01],[11,0x01],[12,0x01],[13,0x01],[4,0x01],[8,0x01],[0,0x01]];
-async function testeFarol(){if(!B.ok){status('Conecte o strobo antes do teste','wait');return}if(testando)return;testando=true;const n=$('tnum');n.hidden=false;
-  try{for(let i=0;i<TFAROL.length;i++){const [pos,v]=TFAROL[i];const f=frame1(S.mc,[255,0,0]);f[pos]=v;n.textContent='Teste '+(i+1);log('=== FAROL '+(i+1)+': byte '+pos+' = '+h2x(v));
-      await wr(B.c1,f,'FFF1');await sleep(2600);await wr(B.c1,frame1(S.mc,[0,0,0]),'');await sleep(500)}}
-  finally{testando=false;B.last='';n.textContent='Fim. Em qual número acendeu só 1 ou 2 faróis?'}}
-let busca=null;
-async function procurarSeq(){if(!B.ok){status('Conecte o strobo primeiro','wait');return}if(testando)return;testando=true;busca={cod:0,parar:false};$('finder').hidden=false;
-  try{while(!busca.parar&&busca.cod<64){const c=busca.cod;$('fnum').textContent='Código '+h2x(c)+'  ('+(c+1)+' de 64)';await wr(B.c1,frame1(c,[255,0,0],25),'FFF1');
-      for(let t=0;t<40&&!busca.parar&&busca.cod===c;t++)await sleep(100);if(busca.cod===c)busca.cod++}}
-  finally{const ok=busca.ok;testando=false;$('finder').hidden=true;B.last='';
-    if(ok!=null){S.mseq=ok;S.seqOk=1;nomes[ok]=nomes[ok]||'sequência';S.aba='site';S.fx='seqArco';it=null;log('código da sequência: '+h2x(ok))}busca=null;render();save()}}
-async function teste(){if(!B.ok){status('Conecte o strobo antes do teste','wait');return}if(testando)return;testando=true;const n=$('tnum');n.hidden=false;
-  try{for(let i=0;i<TESTES.length;i++){n.textContent='Teste '+(i+1);log('=== TESTE '+(i+1)+': '+TESTES[i][0]);await TESTES[i][1]();await sleep(300);await q3([7,9]);await wr(B.c1,RED(),'FFF1');await sleep(3400)}}
-  finally{testando=false;B.last='';n.textContent='Fim. Qual número acendeu?'}}
+async function ligarMic(){if(mic)return;try{const st=await navigator.mediaDevices.getUserMedia({audio:true});mic={st}}catch(e){log('microfone do celular não liberado: '+errTxt(e))}}
 
 /* ---------- tela ---------- */
 const h2x=n=>n.toString(16).toUpperCase().padStart(2,'0');
-function outs(){$('o_tr').textContent=S.tr+' piscadas por cor';$('o_vel').textContent=S.vel+(S.vel<=2?' (bem lento)':S.vel==5?' (normal)':S.vel>=8?' (rápido)':'');$('o_senc').textContent=S.senc;$('o_dur').textContent=S.dur+' ms';$('o_bri').textContent=$('o_bri2').textContent=S.bri+'%';$('o_bpm').textContent=S.bpm+' BPM';$('o_sens').textContent=S.sens==2?'Alta':'Baixa';$('o_rint').textContent=S.rint+' s';$('o_p1').textContent=S.p1;$('o_p2').textContent=S.p2}
-const fxBtn=f=>`<button class="btn" data-fx="${f[1]}" aria-pressed="${S.fx===f[1]}">${f[2]}<small>${f[3]}</small></button>`;
+function outs(){$('o_vel').textContent=Math.round(volta()/1000)+' s por volta';$('o_bri').textContent=S.bri+'%';$('o_senc').textContent=S.senc}
 function render(){
-  $('tabs').innerHTML=[['site','Efeitos'],['fixa','Cor fixa'],['fab','Efeitos de fábrica']].map(([k,t])=>`<button class="btn" data-aba="${k}" aria-pressed="${S.aba===k}">${t}</button>`).join('');
-  $('t_site').hidden=S.aba!=='site';$('t_fixa').hidden=S.aba!=='fixa';$('t_fab').hidden=S.aba!=='fab';
-  $('bseqtop').setAttribute('aria-pressed',S.aba==='site'&&FXK[S.fx][0]==='S');$('bseqtop').textContent=S.seqOk?'Modo sequencial':'Modo sequencial (achar)';$('fxS').innerHTML=FX.filter(f=>f[0]==='S').map(fxBtn).join('');$('seqTxt').textContent='Código da central usado: '+h2x(S.mseq)+(S.seqOk?' (escolhido por você)':' (ainda não confirmado)')+'. Para trocar, toque em Procurar de novo.';$('fxB').innerHTML=FX.filter(f=>f[0]==='B').map(fxBtn).join('');$('fxT').innerHTML=FX.filter(f=>f[0]==='T').map(fxBtn).join('');$('fxX').innerHTML=FX.filter(f=>f[0]==='X').map(fxBtn).join('');$('fxA').innerHTML=FX.filter(f=>f[0]==='A').map(fxBtn).join('');$('fxN').innerHTML=FX.filter(f=>f[0]==='N').map(fxBtn).join('');
-  $('modo').innerHTML=[['auto','Auto'],['audio','Áudio (na batida)']].map(([k,t])=>`<button class="btn" data-m="${k}" aria-pressed="${S.modo===k}">${t}</button>`).join('');
-  $('modoTxt').textContent=S.modo==='auto'?'O efeito roda sozinho na velocidade escolhida.':'Cada batida = uma piscada de cor nova, no estilo do efeito escolhido. A batida vem do microfone, da música simulada ou do botão Bater.';
+  $('tabs').innerHTML=[['arco','Arco-íris'],['fab','Efeitos da Stetsom']].map(([k,t])=>`<button class="btn" data-aba="${k}" aria-pressed="${S.aba===k}">${t}</button>`).join('');
+  $('t_arco').hidden=S.aba!=='arco';$('t_fab').hidden=S.aba!=='fab';
+  const p=$('bpower');p.setAttribute('aria-pressed',S.on);p.textContent=S.on?'STROBO LIGADO':'STROBO DESLIGADO';
   const mt=$('bmictop');mt.setAttribute('aria-pressed',!!S.micOn);mt.textContent=S.micOn?'Microfone: LIGADO':'Microfone: DESLIGADO';
-  $('sw').innerHTML=CORES.map(([n,h],i)=>`<button class="chip${i===2?' dk':''}" data-c="${i}" aria-pressed="${!!S.cores[i]}" style="background:${h}">${n}</button>`).join('');
   $('sw2').innerHTML=CORES.map(([n,h],i)=>`<button class="chip${i===2?' dk':''}" data-f="${h}" aria-pressed="${S.fixa===h}" style="background:${h}">${n}</button>`).join('');
-  $('cfix').value=S.fixa;
-  for(const id of ['vel','dur','bri','bpm','sens','rint','p1','p2','tr','senc'])$(id).value=S[id];$('bri2').value=S.bri;
-  outs();$('rnd').setAttribute('aria-pressed',S.rnd);$('mus').setAttribute('aria-pressed',S.mus);$('ccod').textContent=h2x(S.cod);$('cusado').textContent='Cor firme: '+h2x(S.mc)+' · Sequência: '+h2x(S.mseq);$('cvar').setAttribute('aria-pressed',!!varT);
-  $('mem').innerHTML=mem.map((m,i)=>`<button class="btn${m?' has':''}" data-mem="${i}" aria-label="Memória ${i+1}">${i+1}</button>`).join('');
-  const ks=Object.keys(nomes).map(Number).sort((a,b)=>a-b);
-  $('nomes').replaceChildren(...(ks.length?ks.map(k=>{const e=document.createElement('li');e.textContent=h2x(k)+' — '+nomes[k];return e}):[Object.assign(document.createElement('li'),{textContent:'Nenhum ainda.'})]));
-  $('now').textContent=S.aba==='site'?'Efeito: '+FXK[S.fx][2]+(S.rnd?' (sorteado)':''):S.aba==='fixa'?'Cor fixa':'Efeito de fábrica '+h2x(S.cod)+(nomes[S.cod]?' — '+nomes[S.cod]:'')}
+  for(const id of ['vel','bri','senc'])$(id).value=S[id];outs();
+  $('ccod').textContent=h2x(S.cod);$('cvar').setAttribute('aria-pressed',!!varT);
+  renderNomes();
+  $('now').textContent=S.aba==='arco'?(S.on?'Arco-íris aceso':'Strobo desligado'):'Efeito da Stetsom '+h2x(S.cod)+(nomes[S.cod]?' — '+nomes[S.cod]:'');
+  $('cmd').textContent=B.ok?'Mandando para o strobo':'Só na tela'}
+function renderNomes(){const ks=Object.keys(nomes).map(Number).sort((a,b)=>a-b);
+  $('nomes').replaceChildren(...(ks.length?ks.map(k=>{const e=document.createElement('li');const b=document.createElement('button');b.className='btn';b.dataset.ir=k;b.textContent=h2x(k)+' — '+nomes[k];e.appendChild(b);return e}):[Object.assign(document.createElement('li'),{textContent:'Nenhum ainda.'})]))}
+setInterval(()=>{$('cmd').textContent=B.ok?'Mandando para o strobo':'Só na tela'},1000);
 async function copiar(t,b){try{await navigator.clipboard.writeText(t);b.textContent='Copiado!'}catch(e){b.textContent='Não deu para copiar'}setTimeout(render,1500)}
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(b.id==='bcon'){B.dev&&B.dev.gatt&&B.dev.gatt.connected?B.dev.gatt.disconnect():conectar(false);return}
   if(b.id==='btodos'){conectar(true);return}
-  if(b.id==='bseqbusca'){procurarSeq();return}
-  if(b.id==='bseqtop'){if(S.seqOk){S.aba='site';S.fx='seqArco';S.rnd=false;it=null;B.last='';render();save()}else procurarSeq();return}
-  if(b.id==='fok'&&busca){busca.ok=busca.cod;busca.parar=true;return}
-  if(b.id==='fpara'&&busca){busca.parar=true;return}
-  if(b.id==='fvolta'&&busca){busca.cod=Math.max(0,busca.cod-1);return}
-  if(b.id==='bmictop'){S.micOn=!S.micOn;B.last='';if(S.micOn){if(!mic)ligarMic()}else{if(mic){mic.st.getTracks().forEach(t=>t.stop());mic.ac.close();mic=null}if(S.modo==='audio')S.modo='auto';$('micTxt').textContent='Microfones desligados: só os efeitos automáticos.'}log('microfone '+(S.micOn?'LIGADO':'DESLIGADO'));render();save();return}
-  if(d.aba){S.aba=d.aba;varT=0;B.last='';if(S.aba==='fixa')enviaFixa();if(S.aba==='fab')enviaCod()}
-  else if(d.fx){S.fx=d.fx;S.rnd=false;it=null;if(d.fx==='batCel'){S.modo='audio';if(!S.micOn){S.micOn=true}if(!mic)ligarMic()}if(d.fx==='batCentral'&&!S.micOn){S.micOn=true}if(d.fx==='batCentral'){S.modo='auto';B.last=''}dbg=12;log('efeito: '+FXK[d.fx][2]+' | cores ligadas: '+CORES.filter((c,i)=>S.cores[i]).map(c=>c[0]).join(', '))}
-  else if(d.m){S.modo=d.m}
-  else if(d.c){const i=+d.c;S.cores[i]=S.cores[i]?0:1;if(!S.cores.some(Boolean))S.cores[i]=1}
-  else if(d.f){S.fixa=d.f;enviaFixa()}
-  else if(d.mem){const i=+d.mem;
-    if(rec){mem[i]=JSON.parse(JSON.stringify(Object.assign({},S,{rnd:false,aba:'site'})));rec=false;$('rec').setAttribute('aria-pressed',false);$('memTxt').textContent=`Gravado na memória ${i+1}.`}
-    else if(mem[i]){Object.assign(S,JSON.parse(JSON.stringify(mem[i])));if(!FXK[S.fx])S.fx='pisca';it=null;applyBri();$('memTxt').textContent=`Memória ${i+1} carregada.`}
-    else $('memTxt').textContent=`A memória ${i+1} está vazia. Toque em REC antes.`}
-  else if(b.id==='btodas'){S.cores=[1,1,1,1,1,1,1,1];it=null}
-  else if(b.id==='tap'){beat();return}
-  else if(b.id==='mus'){S.mus=!S.mus;nextBeat=performance.now()}
-    else if(b.id==='rnd'){S.rnd=!S.rnd;rndT=performance.now()}
-  else if(b.id==='rec'){rec=!rec;b.setAttribute('aria-pressed',rec);$('memTxt').textContent=rec?'Escolha o número da memória para gravar.':'Toque em REC e depois num número para gravar. Toque no número para usar.';return}
+  if(b.id==='bpower'){S.on=!S.on;B.last='';log(S.on?'strobo LIGADO':'strobo DESLIGADO')}
+  else if(b.id==='bmictop'){S.micOn=!S.micOn;B.last='';if(S.micOn)ligarMic();else if(mic){mic.st.getTracks().forEach(t=>t.stop());mic=null}log('microfone '+(S.micOn?'LIGADO':'DESLIGADO'))}
+  else if(d.aba){S.aba=d.aba;varT=0;B.last='';if(S.aba==='fab')enviaCod()}
+  else if(d.f){S.fixa=d.f;enviaCod()}
+  else if(d.ir!=null){S.cod=+d.ir;varT=0;enviaCod()}
   else if(b.id==='cmenos'||b.id==='cmais'){S.cod=(S.cod+(b.id==='cmais'?1:63))&0x3f;enviaCod()}
   else if(b.id==='cenv'){enviaCod()}
-  else if(b.id==='cuseq'){S.mseq=S.cod;varT=0;log('código da Sequência: '+h2x(S.mseq))}
-  else if(b.id==='cusar'){S.mc=S.cod;varT=0;log('código da cor nos efeitos: '+h2x(S.mc))}
-  else if(b.id==='cvar'){varT=varT?0:performance.now();if(varT)enviaCod()}
-  else if(b.id==='bliga'){enviaFixa();return}
-  else if(b.id==='bdesl'){paint(null);B.last='';if(B.ok)wr(B.c1,frame1(0x00,hex2(S.fixa)),'FFF1');return}
-  else if(b.id==='bacorda'){if(B.ok){q3([0x01,0x02],'FFF3 acordar');enviaFixa()}return}
-  else if(b.id==='bteste'){teste();return}
-  else if(b.id==='bfarol'){testeFarol();return}
+  else if(b.id==='cvar'){varT=varT?0:1;if(varT)enviaCod()}
   else if(b.id==='cplog'){copiar(B.logs.join('\n'),b);return}
-  else if(b.id==='cpnomes'){copiar(Object.keys(nomes).map(Number).sort((a,b)=>a-b).map(k=>h2x(k)+' — '+nomes[k]).join('\n'),b);return}
   else return;
   render();save()});
-for(const id of ['vel','dur','bpm','sens','rint','tr','senc'])$(id).addEventListener('input',e=>{S[id]=+e.target.value;outs();save()});
-for(const id of ['bri','bri2'])$(id).addEventListener('input',e=>{S.bri=+e.target.value;$('bri').value=$('bri2').value=S.bri;outs();telaK='';applyBri();save()});
-for(const id of ['p1','p2']){$(id).addEventListener('input',e=>{S[id]=+e.target.value;outs()});$(id).addEventListener('change',()=>{enviaCod();save()})}
-$('cfix').addEventListener('input',e=>{S.fixa=e.target.value;enviaFixa();render();save()});
+$('vel').addEventListener('input',e=>{S.vel=+e.target.value;outs();save()});
+$('bri').addEventListener('input',e=>{S.bri=+e.target.value;outs();telaK='';applyBri();save()});
+$('senc').addEventListener('input',e=>{S.senc=+e.target.value;outs();save()});
 $('cnome').addEventListener('input',e=>{const v=e.target.value.trim();if(v)nomes[S.cod]=v;else delete nomes[S.cod];save()});
-$('cnome').addEventListener('change',()=>render());
-render();requestAnimationFrame(tick);motor();
-document.addEventListener('click',()=>{if(S.micOn&&!mic)ligarMic()},{once:true,capture:true});
+$('cnome').addEventListener('change',()=>renderNomes());
+render();motor();
 }
 </script>
 </body></html>

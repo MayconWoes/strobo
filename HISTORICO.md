@@ -114,3 +114,8 @@
 ## 09/12/2026 — v2.1
 - Pedido: um botão para ativar o modo sequencial (LEDs apagando e acendendo em sequência).
 - Botão 'Modo sequencial' no topo. Sem código confirmado: abre a busca (códigos 00–3F, 4 s cada, vermelho, byte 2 = 25, número grande) com 'É esse!', 'Voltar 1' e 'Parar'; o escolhido vira S.mseq (gravado para sempre em strobo-str04-v2-seq) e ativa 'Sequência arco-íris'. Depois, um toque ativa direto. 'Procurar de novo' no grupo Sequência.
+
+## 10/12/2026 — v3.0 (simplificado)
+- Pedido: apagar todos os efeitos e deixar só 1, arco-íris, com opção de apagar e acender o strobo. Respostas: arco-íris ACESO SEM PISCAR; manter Velocidade, Brilho e Microfone; manter os efeitos da Stetsom.
+- Feito: tela Arco-íris (botão grande STROBO LIGADO/DESLIGADO, velocidade em segundos por volta, brilho, sensibilidade do microfone da central) + aba Efeitos da Stetsom (◀ código ▶, passar um por um, cor, nomear, lista de nomeados clicável). Microfone no topo (gravado). Removidos: 47 efeitos, memórias, random, cor fixa, testes. Código antigo no commit 63126d4.
+- Testado no PC (strobo simulado): arco-íris manda ~25 quadros/s com a cor girando, desligar manda 000000, microfone muda byte 2 para 25, aba Stetsom manda o código; corrigido toque na aba perdido logo após digitar nome.
