@@ -119,3 +119,7 @@
 - Pedido: apagar todos os efeitos e deixar só 1, arco-íris, com opção de apagar e acender o strobo. Respostas: arco-íris ACESO SEM PISCAR; manter Velocidade, Brilho e Microfone; manter os efeitos da Stetsom.
 - Feito: tela Arco-íris (botão grande STROBO LIGADO/DESLIGADO, velocidade em segundos por volta, brilho, sensibilidade do microfone da central) + aba Efeitos da Stetsom (◀ código ▶, passar um por um, cor, nomear, lista de nomeados clicável). Microfone no topo (gravado). Removidos: 47 efeitos, memórias, random, cor fixa, testes. Código antigo no commit 63126d4.
 - Testado no PC (strobo simulado): arco-íris manda ~25 quadros/s com a cor girando, desligar manda 000000, microfone muda byte 2 para 25, aba Stetsom manda o código; corrigido toque na aba perdido logo após digitar nome.
+
+## 10/12/2026 — v3.1
+- Pedido: velocidade de troca aceso/apagado (acende e apaga indo para a cor seguinte).
+- 'Velocidade do pisca' 0–10: 0 = aceso sem piscar; 1–10 = ciclo acende+apaga de 1,6 s até 0,13 s (≈0,6 a 7,7 piscadas/s), metade aceso e metade apagado; a cor de cada acesa é a do arco-íris naquele momento (congelada durante a acesa), então cada piscada vem na cor seguinte. 'Velocidade do arco-íris' continua controlando o giro da cor.

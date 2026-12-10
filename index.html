@@ -90,9 +90,10 @@ details summary{cursor:pointer;min-height:28px}
   <div id="t_arco" class="grid">
     <section class="card" style="grid-column:1/-1">
       <button class="power" id="bpower" aria-pressed="true">STROBO LIGADO</button>
-      <p class="note" style="text-align:center">Arco-íris aceso, sem piscar, com a cor girando suave. Toque para apagar ou acender.</p>
+      <p class="note" style="text-align:center">Arco-íris com a cor girando. Toque para apagar ou acender. Para piscar, aumente a Velocidade do pisca.</p>
     </section>
     <section class="card"><h2>Ajustes</h2>
+      <label class="sl">Velocidade do pisca (acende/apaga)<output id="o_pis"></output><input type="range" id="pis" min="0" max="10" value="0"></label>
       <label class="sl">Velocidade do arco-íris<output id="o_vel"></output><input type="range" id="vel" min="1" max="10" value="4"></label>
       <label class="sl">Brilho<output id="o_bri"></output><input type="range" id="bri" min="5" max="100" step="5" value="100"></label>
       <label class="sl">Sensibilidade do microfone da central<output id="o_senc"></output><input type="range" id="senc" min="1" max="60" value="25"></label>
@@ -117,6 +118,7 @@ details summary{cursor:pointer;min-height:28px}
   <details class="card" style="margin-top:16px"><summary><b>Registro Bluetooth</b> (para mandar ao Claude se algo der errado)</summary>
     <div class="seg" style="margin:10px 0"><button class="btn" id="cplog">Copiar registro</button></div><pre id="log"></pre></details>
   <details class="card" style="margin-top:12px"><summary><b>Histórico</b></summary><ul>
+    <li><b>10/12/2026 · v3.1</b> — Velocidade do pisca: acende e apaga no ritmo escolhido, cada acesa na cor seguinte do arco-íris (0 = aceso sem piscar).</li>
     <li><b>10/12/2026 · v3.0</b> — Site simplificado: um único efeito, arco-íris aceso sem piscar, com botão grande Ligar/Desligar, velocidade, brilho e microfone. Aba Efeitos da Stetsom mantida. Demais efeitos removidos.</li>
     <li><b>09/12/2026 · v1.0–v2.1</b> — 47 efeitos, motor sem perder piscadas, microfone só grave, modo sequencial, testes de comandos.</li>
     <li><b>09/12/2026 · v0.9</b> — Achado o comando que acorda os faróis (01 02).</li>
@@ -126,7 +128,7 @@ details summary{cursor:pointer;min-height:28px}
 
 <script>
 {
-const VERSAO='v3.0';
+const VERSAO='v3.1';
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSAO;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -134,7 +136,7 @@ const CORES=[['Vermelho','#ff0000'],['Verde','#00ff00'],['Azul','#0000ff'],['Bra
 const hex2=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
 function hue(h){h=((h%360)+360)%360;const f=n=>{const k=(n+h/60)%6;return Math.round(255*(1-Math.max(0,Math.min(k,4-k,1))))};return [f(5),f(3),f(1)]}
 
-const S={aba:'arco',on:true,vel:4,bri:100,senc:25,fixa:'#ff0000',cod:0};
+const S={aba:'arco',on:true,pis:0,vel:4,bri:100,senc:25,fixa:'#ff0000',cod:0};
 const KEY='strobo-str04-v3';
 let nomes={};
 try{nomes=JSON.parse(localStorage.getItem('strobo-str04-v2-nomes')||'{}')||{}}catch(e){}
@@ -197,13 +199,15 @@ function paint(c){const b=S.bri/100,cc=c&&c.map(v=>Math.round(v*b)),k=cc?cc.join
     o.i.forEach(e=>e.style.background=`radial-gradient(circle,#fff 0,${css(cc,1)} 65%)`);o.f.style.boxShadow=BASE+`,0 0 70px 14px ${css(cc,.55)}`}}
 
 /* ---------- arco-íris aceso: cada passo espera o strobo confirmar ---------- */
+const PER=[0,1600,1100,800,600,450,340,260,200,160,130];  // ms de um ciclo acende+apaga
 const volta=()=>[60,40,28,20,14,10,7,5,3.5,2.5][S.vel-1]*1000;  // segundos por volta do arco-íris
-async function motor(){let h=0,ant=performance.now();for(;;){
+let cic=-1,hp=0;async function motor(){let h=0,ant=performance.now();for(;;){
   try{
     if(S.aba!=='arco'){await sleep(100);ant=performance.now();continue}
     const now=performance.now();h=(h+360*(now-ant)/volta())%360;ant=now;
-    const c=S.on?hue(h):[0,0,0];paint(S.on?c:null);const k=c.join()+'|'+(S.micOn?S.senc:0);
-    if(k!==B.last){B.last=k;if(B.ok)await wr(B.c1,frame1(0x0c,c),'');else await sleep(60)}else await sleep(S.on?30:150);
+    let aceso=S.on;if(S.on&&S.pis>0){const P=PER[S.pis],f=(now%P)/P;aceso=f<.5;const n=Math.floor(now/P);if(n!==cic){cic=n;hp=h}}
+    const c=aceso?hue(S.pis>0?hp:h):[0,0,0];paint(aceso?c:null);const k=c.join()+'|'+(S.micOn?S.senc:0);
+    if(k!==B.last){B.last=k;if(B.ok)await wr(B.c1,frame1(0x0c,c),'');else await sleep(60)}else await sleep(S.on?15:150);
   }catch(e){log('erro: '+errTxt(e));await sleep(300)}}}
 
 /* ---------- efeitos da Stetsom ---------- */
@@ -217,17 +221,17 @@ async function ligarMic(){if(mic)return;try{const st=await navigator.mediaDevice
 
 /* ---------- tela ---------- */
 const h2x=n=>n.toString(16).toUpperCase().padStart(2,'0');
-function outs(){$('o_vel').textContent=Math.round(volta()/1000)+' s por volta';$('o_bri').textContent=S.bri+'%';$('o_senc').textContent=S.senc}
+function outs(){$('o_pis').textContent=S.pis?(1000/PER[S.pis]).toFixed(1).replace('.',',')+' piscadas por segundo':'sem piscar (aceso)';$('o_vel').textContent=Math.round(volta()/1000)+' s por volta';$('o_bri').textContent=S.bri+'%';$('o_senc').textContent=S.senc}
 function render(){
   $('tabs').innerHTML=[['arco','Arco-íris'],['fab','Efeitos da Stetsom']].map(([k,t])=>`<button class="btn" data-aba="${k}" aria-pressed="${S.aba===k}">${t}</button>`).join('');
   $('t_arco').hidden=S.aba!=='arco';$('t_fab').hidden=S.aba!=='fab';
   const p=$('bpower');p.setAttribute('aria-pressed',S.on);p.textContent=S.on?'STROBO LIGADO':'STROBO DESLIGADO';
   const mt=$('bmictop');mt.setAttribute('aria-pressed',!!S.micOn);mt.textContent=S.micOn?'Microfone: LIGADO':'Microfone: DESLIGADO';
   $('sw2').innerHTML=CORES.map(([n,h],i)=>`<button class="chip${i===2?' dk':''}" data-f="${h}" aria-pressed="${S.fixa===h}" style="background:${h}">${n}</button>`).join('');
-  for(const id of ['vel','bri','senc'])$(id).value=S[id];outs();
+  for(const id of ['pis','vel','bri','senc'])$(id).value=S[id];outs();
   $('ccod').textContent=h2x(S.cod);$('cvar').setAttribute('aria-pressed',!!varT);
   renderNomes();
-  $('now').textContent=S.aba==='arco'?(S.on?'Arco-íris aceso':'Strobo desligado'):'Efeito da Stetsom '+h2x(S.cod)+(nomes[S.cod]?' — '+nomes[S.cod]:'');
+  $('now').textContent=S.aba==='arco'?(S.on?(S.pis?'Arco-íris piscando':'Arco-íris aceso'):'Strobo desligado'):'Efeito da Stetsom '+h2x(S.cod)+(nomes[S.cod]?' — '+nomes[S.cod]:'');
   $('cmd').textContent=B.ok?'Mandando para o strobo':'Só na tela'}
 function renderNomes(){const ks=Object.keys(nomes).map(Number).sort((a,b)=>a-b);
   $('nomes').replaceChildren(...(ks.length?ks.map(k=>{const e=document.createElement('li');const b=document.createElement('button');b.className='btn';b.dataset.ir=k;b.textContent=h2x(k)+' — '+nomes[k];e.appendChild(b);return e}):[Object.assign(document.createElement('li'),{textContent:'Nenhum ainda.'})]))}
@@ -248,6 +252,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.id==='cplog'){copiar(B.logs.join('\n'),b);return}
   else return;
   render();save()});
+$('pis').addEventListener('input',e=>{S.pis=+e.target.value;outs();render();save()});
 $('vel').addEventListener('input',e=>{S.vel=+e.target.value;outs();save()});
 $('bri').addEventListener('input',e=>{S.bri=+e.target.value;outs();telaK='';applyBri();save()});
 $('senc').addEventListener('input',e=>{S.senc=+e.target.value;outs();save()});
